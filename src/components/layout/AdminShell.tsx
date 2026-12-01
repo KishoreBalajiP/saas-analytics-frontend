@@ -1,8 +1,10 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Activity,
+  ArrowLeft,
   BadgeDollarSign,
   Building2,
+  ChevronDown,
   Database,
   FileCheck,
   Flag,
@@ -20,10 +22,12 @@ import {
   Shield,
   ShieldAlert,
   UserCog,
+  X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { AppLink } from "@/components/common/AppLink";
+import { Brand } from "@/components/common/Brand";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -33,11 +37,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminScopeOf, adminTypeLabel, describeScope } from "@/features/admin/roles";
 import { useAdminSession } from "@/lib/auth/session";
 import { Permissions, hasAnyPermission, hasPermission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+
+import {
+  Avatar,
+  MobileScrim,
+  ShellLoading,
+  SidebarNav,
+  type ShellNavGroup,
+} from "./ShellPrimitives";
 
 const ADMIN_NAV = [
   {
@@ -192,6 +203,36 @@ const PLATFORM_ONLY_NAV: ReadonlySet<string> = new Set([
   "/admin/master-data",
 ]);
 
+// Visual grouping only; permission gating is applied to ADMIN_NAV above.
+const ADMIN_NAV_SECTIONS: { label: string; routes: string[] }[] = [
+  { label: "Overview", routes: ["/admin/dashboard", "/admin/monitoring"] },
+  {
+    label: "Tenants",
+    routes: ["/admin/tenants", "/admin/access-requests", "/admin/tenant-deletions"],
+  },
+  { label: "Identity & access", routes: ["/admin/admins", "/admin/roles"] },
+  { label: "Billing", routes: ["/admin/plans", "/admin/subscriptions", "/admin/entitlements"] },
+  {
+    label: "Security & compliance",
+    routes: [
+      "/admin/security-alerts",
+      "/admin/audit-logs",
+      "/admin/access-logs",
+      "/admin/compliance",
+    ],
+  },
+  { label: "Support", routes: ["/admin/support"] },
+  {
+    label: "Platform",
+    routes: [
+      "/admin/settings",
+      "/admin/feature-flags",
+      "/admin/master-data",
+      "/admin/email-templates",
+    ],
+  },
+];
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const { status, me, permissions, signOut } = useAdminSession();
   const scope = adminScopeOf(me);
@@ -209,76 +250,66 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [status, mustEnrolMfa, navigate]);
 
   if (status !== "authenticated" || mustEnrolMfa) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-8">
-        <div className="w-full max-w-sm space-y-3">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-32 w-full" />
-          <p className="sr-only" role="status">
-            Loading workspace
-          </p>
-        </div>
-      </div>
-    );
+    return <ShellLoading />;
   }
+
+  const visible = ADMIN_NAV.filter(
+    (item) =>
+      hasPermission(permissions, item.permission) &&
+      (scope.type === "platform" || !PLATFORM_ONLY_NAV.has(item.to)),
+  );
+  const groups: ShellNavGroup[] = ADMIN_NAV_SECTIONS.map((section) => ({
+    label: section.label,
+    items: visible.filter((item) => section.routes.includes(item.to)),
+  }));
+  // Anything not assigned to a section still shows, so new pages are never hidden.
+  const assigned = new Set(ADMIN_NAV_SECTIONS.flatMap((section) => section.routes));
+  const unassigned = visible.filter((item) => !assigned.has(item.to));
+  if (unassigned.length) groups.push({ label: "More", items: unassigned });
+
+  const roleLabel = adminTypeLabel(me?.adminType);
+  const scopeLabel = describeScope(scope);
 
   return (
     <div className="flex h-dvh min-h-0 overflow-hidden bg-background">
+      <MobileScrim open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden bg-sidebar text-sidebar-foreground transition-transform lg:static lg:h-full lg:shrink-0 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 lg:static lg:h-full lg:shrink-0 lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
-          <Shield className="h-5 w-5 text-sidebar-primary" />
-          <span className="font-display text-sm font-semibold tracking-tight">Admin Portal</span>
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-5">
+          <Brand compact tone="inverse" suffix="Admin" />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation"
+          >
+            <X className="h-4 w-4" />
+          </Button>
         </div>
-        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin navigation">
-          {ADMIN_NAV.filter(
-            (item) =>
-              hasPermission(permissions, item.permission) &&
-              (scope.type === "platform" || !PLATFORM_ONLY_NAV.has(item.to)),
-          ).map((item) => {
-            const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
-            return (
-              <AppLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "flex min-w-0 items-start gap-3 rounded-md px-3 py-2 text-sm transition-colors",
-                  active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate whitespace-nowrap">{item.label}</span>
-                  {item.description && (
-                    <span className="mt-0.5 block truncate whitespace-nowrap text-xs text-sidebar-foreground/60">
-                      {item.description}
-                    </span>
-                  )}
-                </span>
-              </AppLink>
-            );
-          })}
-        </nav>
-        <div className="border-t border-sidebar-border p-3">
+        <SidebarNav
+          groups={groups}
+          pathname={pathname}
+          label="Admin navigation"
+          onNavigate={() => setMobileOpen(false)}
+        />
+        <div className="shrink-0 border-t border-sidebar-border p-3">
           <AppLink
             to="/dashboard"
-            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+            className="flex h-9 items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
           >
-            <LogOut className="h-4 w-4 rotate-180" />
+            <ArrowLeft className="h-4 w-4" />
             Tenant portal
           </AppLink>
         </div>
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur lg:px-8">
+        <header className="z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur lg:px-8">
           <Button
             variant="ghost"
             size="icon"
@@ -288,34 +319,53 @@ export function AdminShell({ children }: { children: ReactNode }) {
           >
             <Menu className="h-4 w-4" />
           </Button>
-          <div className="flex items-center gap-2">
-            <div className="text-sm text-muted-foreground">Admin portal</div>
-            <span className="text-foreground font-medium">{adminTypeLabel(me?.adminType)}</span>
+          <div className="flex min-w-0 items-center gap-2 text-sm">
+            <span className="hidden text-muted-foreground sm:inline">Admin portal</span>
+            <span className="hidden text-muted-foreground/50 sm:inline" aria-hidden="true">
+              /
+            </span>
+            <span className="truncate font-medium text-foreground">{roleLabel}</span>
             <span
-              className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
               data-testid="admin-scope"
             >
-              {describeScope(scope)}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  scope.type === "platform" ? "bg-warning" : "bg-primary",
+                )}
+              />
+              {scopeLabel}
             </span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2">
-                  <Shield className="h-4 w-4" />
-                  <span className="max-w-[10rem] truncate">{me?.email}</span>
+                <Button variant="ghost" className="h-10 gap-2 px-2">
+                  <Avatar label={me?.email} />
+                  <span className="hidden max-w-[12rem] truncate text-sm font-medium md:inline">
+                    {me?.email}
+                  </span>
+                  <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground md:block" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="truncate">{me?.email}</DropdownMenuLabel>
-                <DropdownMenuLabel className="font-normal text-xs text-muted-foreground">
-                  {adminTypeLabel(me?.adminType)} · {describeScope(scope)}
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel className="flex items-center gap-3 py-2 font-normal">
+                  <Avatar label={me?.email} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{me?.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {roleLabel} · {scopeLabel}
+                    </p>
+                  </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {/* adminauth: MFA, recovery codes and password */}
                 <DropdownMenuItem onClick={() => void navigate({ to: "/admin/security" })}>
                   <KeyRound className="mr-2 h-4 w-4" /> Account security
                 </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={async () => {
                     await signOut();
@@ -327,9 +377,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-        </div>
-        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 lg:p-8">
-          {children}
+        </header>
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">{children}</div>
         </main>
       </div>
     </div>

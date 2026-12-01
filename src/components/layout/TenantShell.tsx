@@ -2,13 +2,17 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
+  ArrowLeftRight,
   BarChart3,
   Bell,
+  ChevronDown,
+  Code2,
   CreditCard,
   Database,
   FileText,
   Key,
   LayoutDashboard,
+  Lightbulb,
   LogOut,
   Menu,
   MessageSquare,
@@ -18,6 +22,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -34,7 +39,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
 import * as notificationsApi from "@/features/notifications/api";
 import { useTenantSession } from "@/lib/auth/session";
 import { forgetWorkspace } from "@/lib/auth/workspaceSlug";
@@ -43,61 +47,127 @@ import { SupportSessionBanner } from "@/features/support/components/SupportSessi
 import { consumeSupportExit } from "@/lib/auth/supportSession";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+import {
+  Avatar,
+  MobileScrim,
+  ShellLoading,
+  SidebarNav,
+  type ShellNavGroup,
+} from "./ShellPrimitives";
+
+const NAV_GROUPS: ShellNavGroup[] = [
   {
-    to: "/dashboard",
-    label: "Overview",
-    icon: LayoutDashboard,
-    description: "Home dashboard with setup status",
+    label: "Workspace",
+    items: [
+      {
+        to: "/dashboard",
+        label: "Overview",
+        icon: LayoutDashboard,
+        description: "Home dashboard with setup status",
+      },
+      {
+        to: "/notifications",
+        label: "Notifications",
+        icon: Bell,
+        description: "View notifications",
+      },
+    ],
   },
   {
-    to: "/datasets",
-    label: "Datasets",
-    icon: Database,
-    description: "Connect and manage data sources",
-  },
-  // ai-ask: natural-language questions (the page shows a fallback when AI is off).
-  { to: "/ask", label: "Ask", icon: MessageSquare, description: "Ask a question about your data" },
-  {
-    to: "/analytics",
-    label: "Analytics",
-    icon: BarChart3,
-    description: "Query and explore your data",
-  },
-  // ai-catalogue: metric catalogue.
-  { to: "/metrics", label: "Metrics", icon: Sigma, description: "Define business metrics" },
-  {
-    to: "/dashboards",
-    label: "Dashboards",
-    icon: Activity,
-    description: "Visualize metrics in real time",
-  },
-  { to: "/reports", label: "Reports", icon: FileText, description: "Schedule and export reports" },
-  {
-    to: "/alerts",
-    label: "Alerts",
-    icon: ShieldAlert,
-    description: "Monitor conditions and get notified",
-  },
-  { to: "/notifications", label: "Notifications", icon: Bell, description: "View notifications" },
-  { to: "/api-keys", label: "API keys", icon: Key, description: "Manage API access keys" },
-  {
-    to: "/embed",
-    label: "Embed",
-    icon: MonitorSmartphone,
-    description: "Embed analytics externally",
+    label: "Data",
+    items: [
+      {
+        to: "/datasets",
+        label: "Datasets",
+        icon: Database,
+        description: "Connect and manage data sources",
+      },
+      {
+        to: "/analytics",
+        label: "Analytics",
+        icon: BarChart3,
+        description: "Query and explore your data",
+      },
+      // ai-catalogue: metric catalogue.
+      { to: "/metrics", label: "Metrics", icon: Sigma, description: "Define business metrics" },
+      // ai-ask: natural-language questions (the page shows a fallback when AI is off).
+      {
+        to: "/ask",
+        label: "Ask",
+        icon: MessageSquare,
+        description: "Ask a question about your data",
+      },
+    ],
   },
   {
-    to: "/billing",
-    label: "Subscription",
-    icon: CreditCard,
-    description: "Manage subscription and billing",
+    label: "Insights",
+    items: [
+      {
+        to: "/dashboards",
+        label: "Dashboards",
+        icon: Activity,
+        description: "Visualize metrics in real time",
+      },
+      {
+        to: "/reports",
+        label: "Reports",
+        icon: FileText,
+        description: "Schedule and export reports",
+      },
+      {
+        to: "/insights",
+        label: "Insights",
+        icon: Lightbulb,
+        description: "Automatically detected changes in your metrics",
+      },
+      {
+        to: "/alerts",
+        label: "Alerts",
+        icon: ShieldAlert,
+        description: "Monitor conditions and get notified",
+      },
+    ],
   },
   {
-    to: "/settings",
-    label: "Settings",
-    icon: Settings,
-    description: "Configure workspace preferences",
+    label: "Developers",
+    items: [
+      { to: "/api-keys", label: "API keys", icon: Key, description: "Manage API access keys" },
+      {
+        to: "/developers",
+        label: "API reference",
+        icon: Code2,
+        description: "Developer documentation for the external API",
+      },
+      {
+        to: "/embed",
+        label: "Embed",
+        icon: MonitorSmartphone,
+        description: "Embed analytics externally",
+      },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      {
+        to: "/settings/members",
+        label: "Members",
+        icon: Users,
+        description: "Invite people and manage workspace members",
+      },
+      {
+        to: "/billing",
+        label: "Subscription",
+        icon: CreditCard,
+        description: "Manage subscription and billing",
+      },
+      {
+        to: "/settings",
+        label: "Settings",
+        icon: Settings,
+        description: "Configure workspace preferences",
+      },
+    ],
   },
 ];
 
@@ -161,93 +231,87 @@ export function TenantShell({ children }: { children: ReactNode }) {
   });
 
   if (status !== "authenticated" || mustEnrolMfa) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-8">
-        <div className="w-full max-w-sm space-y-3">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-32 w-full" />
-          <p className="sr-only" role="status">
-            Loading workspace
-          </p>
-        </div>
-      </div>
-    );
+    return <ShellLoading />;
   }
+
+  const unreadCount = unread.data?.count ?? 0;
+  const workspace = tenantSlug ?? me?.tenantId ?? "—";
+  const groups: ShellNavGroup[] = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      item.to === "/notifications" && unreadCount > 0
+        ? {
+            ...item,
+            badge: (
+              <Badge className="ml-auto h-5 shrink-0 px-1.5 text-[10px]" variant="secondary">
+                {unreadCount}
+              </Badge>
+            ),
+          }
+        : item,
+    ),
+  }));
 
   return (
     <div className="flex h-dvh min-h-0 overflow-hidden bg-background">
+      <MobileScrim open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden bg-sidebar text-sidebar-foreground transition-transform lg:static lg:h-full lg:shrink-0 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 lg:static lg:h-full lg:shrink-0 lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
-          <Brand compact />
-        </div>
-        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3" aria-label="Main navigation">
-          {NAV.map((item) => {
-            const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
-            return (
-              <AppLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "flex min-w-0 items-start gap-3 rounded-md px-3 py-2 text-sm transition-colors",
-                  active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate whitespace-nowrap">{item.label}</span>
-                  {item.description && (
-                    <span className="mt-0.5 block truncate whitespace-nowrap text-xs text-sidebar-foreground/60">
-                      {item.description}
-                    </span>
-                  )}
-                </span>
-                {item.to === "/notifications" && (unread.data?.count ?? 0) > 0 ? (
-                  <Badge className="ml-auto shrink-0" variant="secondary">
-                    {unread.data?.count}
-                  </Badge>
-                ) : null}
-              </AppLink>
-            );
-          })}
-        </nav>
-        <div className="border-t border-sidebar-border p-4 text-xs text-sidebar-foreground/70">
-          Tenant: <span className="font-medium">{tenantSlug ?? me?.tenantId ?? "—"}</span>
-          {/* onboarding: sign out and pick another workspace on the sign-in page. */}
-          <button
-            type="button"
-            className="mt-1 block font-medium text-primary hover:underline"
-            onClick={async () => {
-              await signOut();
-              forgetWorkspace();
-              void navigate({ to: "/login" });
-            }}
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-5">
+          <Brand compact tone="inverse" />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation"
           >
-            Switch workspace
-          </button>
-          <div className="mt-2 flex gap-2">
-            <AppLink to="/terms" className="hover:underline">
-              Terms
-            </AppLink>
-            <AppLink to="/privacy" className="hover:underline">
-              Privacy
-            </AppLink>
-            <AppLink to="/cookies" className="hover:underline">
-              Cookies
-            </AppLink>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="shrink-0 px-3 pt-4">
+          <div className="flex items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-3 py-2.5">
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-xs font-bold uppercase text-sidebar-primary-foreground"
+            >
+              {workspace.slice(0, 2)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] uppercase tracking-wider text-sidebar-foreground/50">
+                Workspace
+              </p>
+              <p className="truncate text-sm font-medium text-sidebar-accent-foreground">
+                {workspace}
+              </p>
+            </div>
           </div>
+        </div>
+        <SidebarNav
+          groups={groups}
+          pathname={pathname}
+          label="Main navigation"
+          onNavigate={() => setMobileOpen(false)}
+        />
+        <div className="flex shrink-0 gap-3 border-t border-sidebar-border px-5 py-3 text-[11px] text-sidebar-foreground/50">
+          <AppLink to="/terms" className="hover:text-sidebar-accent-foreground">
+            Terms
+          </AppLink>
+          <AppLink to="/privacy" className="hover:text-sidebar-accent-foreground">
+            Privacy
+          </AppLink>
+          <AppLink to="/cookies" className="hover:text-sidebar-accent-foreground">
+            Cookies
+          </AppLink>
         </div>
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur lg:px-8">
+        <header className="z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur lg:px-8">
           <Button
             variant="ghost"
             size="icon"
@@ -257,31 +321,56 @@ export function TenantShell({ children }: { children: ReactNode }) {
           >
             <Menu className="h-4 w-4" />
           </Button>
-          <div className="flex items-center gap-2">
-            <div className="text-sm text-muted-foreground">Tenant portal</div>
-            <span className="text-foreground font-medium">{tenantSlug ?? me?.tenantId ?? "—"}</span>
+          <div className="flex min-w-0 items-center gap-2 text-sm">
+            <span className="hidden text-muted-foreground sm:inline">Tenant portal</span>
+            <span className="hidden text-muted-foreground/50 sm:inline" aria-hidden="true">
+              /
+            </span>
+            <span className="truncate font-medium text-foreground">{workspace}</span>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5">
             <Button variant="ghost" size="icon" asChild aria-label="Notifications">
               <AppLink to="/notifications" className="relative">
                 <Bell className="h-4 w-4" />
-                {(unread.data?.count ?? 0) > 0 ? (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-destructive" />
+                {unreadCount > 0 ? (
+                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-destructive ring-2 ring-card" />
                 ) : null}
               </AppLink>
             </Button>
+            <span className="mx-1 hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2">
-                  <User className="h-4 w-4" />
-                  <span className="max-w-[10rem] truncate">{me?.email}</span>
+                <Button variant="ghost" className="h-10 gap-2 px-2">
+                  <Avatar label={me?.email} />
+                  <span className="hidden max-w-[12rem] truncate text-sm font-medium md:inline">
+                    {me?.email}
+                  </span>
+                  <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground md:block" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="truncate">{me?.email}</DropdownMenuLabel>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel className="flex items-center gap-3 py-2 font-normal">
+                  <Avatar label={me?.email} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{me?.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">{workspace}</p>
+                  </div>
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <AppLink to="/profile">Profile & security</AppLink>
+                  <AppLink to="/profile">
+                    <User className="mr-2 h-4 w-4" /> Profile & security
+                  </AppLink>
+                </DropdownMenuItem>
+                {/* onboarding: sign out and pick another workspace on the sign-in page. */}
+                <DropdownMenuItem
+                  onClick={async () => {
+                    await signOut();
+                    forgetWorkspace();
+                    void navigate({ to: "/login" });
+                  }}
+                >
+                  <ArrowLeftRight className="mr-2 h-4 w-4" /> Switch workspace
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -295,7 +384,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-        </div>
+        </header>
         <div className="shrink-0">
           <SupportSessionBanner />
         </div>
@@ -325,8 +414,8 @@ export function TenantShell({ children }: { children: ReactNode }) {
             </Button>
           </section>
         ) : null}
-        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 lg:p-8">
-          {children}
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">{children}</div>
         </main>
       </div>
     </div>

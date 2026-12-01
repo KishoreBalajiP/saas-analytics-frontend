@@ -45,11 +45,13 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 px-6 py-14 text-center">
-      <div className="mb-3 text-muted-foreground">{icon ?? <Inbox className="h-8 w-8" />}</div>
-      <h3 className="text-base font-semibold">{title}</h3>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-14 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground ring-8 ring-muted/40 [&_svg]:h-5 [&_svg]:w-5">
+        {icon ?? <Inbox className="h-5 w-5" />}
+      </div>
+      <h3 className="text-base font-semibold text-foreground">{title}</h3>
       {description ? (
-        <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1.5 max-w-md text-sm leading-6 text-muted-foreground">{description}</p>
       ) : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
@@ -125,9 +127,11 @@ export function ErrorState({ error, onRetry, loginTo, resource }: ErrorStateProp
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5">{icon}</div>
+    <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+      <div className="flex items-start gap-4">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
+          {icon}
+        </div>
         <div className="flex-1">
           <h3 className="text-base font-semibold">{title}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{message}</p>

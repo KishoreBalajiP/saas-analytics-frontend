@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Inbox } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -45,12 +45,16 @@ export function DataTable<T extends Record<string, unknown>>({
 }) {
   if (loading) {
     return (
-      <div className="space-y-2" aria-busy="true" aria-live="polite">
-        <div className="h-9 w-full animate-pulse rounded bg-muted" />
+      <div
+        className="overflow-hidden rounded-lg border border-border bg-card"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <div className="h-10 border-b border-border bg-muted/40" />
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex gap-2">
+          <div key={i} className="flex gap-4 border-b border-border px-3 py-3 last:border-0">
             {columns.map((_, ci) => (
-              <div key={ci} className="h-10 flex-1 animate-pulse rounded bg-muted" />
+              <div key={ci} className="h-4 flex-1 animate-pulse rounded bg-muted" />
             ))}
           </div>
         ))}
@@ -60,7 +64,10 @@ export function DataTable<T extends Record<string, unknown>>({
 
   if (!data.length) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 px-6 py-14 text-center">
+      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <Inbox className="h-5 w-5" aria-hidden="true" />
+        </div>
         <p className="text-sm text-muted-foreground">{emptyMessage}</p>
       </div>
     );
@@ -68,7 +75,7 @@ export function DataTable<T extends Record<string, unknown>>({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="overflow-x-auto rounded-lg border border-border bg-card shadow-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -87,7 +94,15 @@ export function DataTable<T extends Record<string, unknown>>({
                     {col.render ? (
                       col.render(row, index)
                     ) : (
-                      <span className="font-mono text-xs">{formatCell(row[col.key])}</span>
+                      <span
+                        className={
+                          typeof row[col.key] === "object" && row[col.key] !== null
+                            ? "font-mono text-xs text-muted-foreground"
+                            : "text-sm"
+                        }
+                      >
+                        {formatCell(row[col.key])}
+                      </span>
                     )}
                   </TableCell>
                 ))}
@@ -98,8 +113,8 @@ export function DataTable<T extends Record<string, unknown>>({
       </div>
 
       {meta && meta.pages > 1 && onPageChange ? (
-        <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-          <span>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1 text-sm text-muted-foreground">
+          <span className="tabular-nums">
             Showing {(meta.page - 1) * meta.limit + 1}–
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}
           </span>

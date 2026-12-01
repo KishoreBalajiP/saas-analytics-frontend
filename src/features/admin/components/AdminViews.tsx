@@ -63,18 +63,20 @@ export function AdminOverview() {
     return <EmptyState title="No overview data" description="No data available yet." />;
   }
   const counts = data.counts ?? {};
+  const total = counts["total"] ?? 0;
   const countCards = [
-    { label: "Total tenants", value: counts["total"] ?? 0 },
-    { label: "Active", value: counts["active"] ?? 0 },
-    { label: "Pending", value: counts["pending"] ?? 0 },
-    { label: "Suspended", value: counts["suspended"] ?? 0 },
-    { label: "Disabled", value: counts["disabled"] ?? 0 },
-    { label: "Archived", value: counts["archived"] ?? 0 },
+    { label: "Total tenants", value: total, dot: "bg-foreground" },
+    { label: "Active", value: counts["active"] ?? 0, dot: "bg-success" },
+    { label: "Pending", value: counts["pending"] ?? 0, dot: "bg-warning" },
+    { label: "Suspended", value: counts["suspended"] ?? 0, dot: "bg-destructive" },
+    { label: "Disabled", value: counts["disabled"] ?? 0, dot: "bg-muted-foreground" },
+    { label: "Archived", value: counts["archived"] ?? 0, dot: "bg-border" },
   ];
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <p className="text-muted-foreground text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
           Last updated {date(data.generatedAt)}
           {scope.type === "tenant" ? ` · ${describeScope(scope)} only` : ""}
         </p>
@@ -88,14 +90,24 @@ export function AdminOverview() {
         </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        {countCards.map((card) => (
+        {countCards.map((card, index) => (
           <Card key={card.label}>
             <CardHeader className="pb-1">
-              <CardTitle className="text-muted-foreground text-xs uppercase tracking-wide">
+              <CardTitle className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <span className={`h-2 w-2 rounded-full ${card.dot}`} aria-hidden="true" />
                 {card.label}
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-semibold">{card.value}</CardContent>
+            <CardContent>
+              <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                {card.value.toLocaleString()}
+              </p>
+              {index > 0 && total > 0 ? (
+                <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                  {Math.round((card.value / total) * 100)}% of total
+                </p>
+              ) : null}
+            </CardContent>
           </Card>
         ))}
       </div>
@@ -109,13 +121,32 @@ export function AdminOverview() {
               data.recentTenants.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between border-b py-1 last:border-b-0"
+                  className="flex items-center justify-between gap-3 border-b py-2.5 last:border-b-0"
                 >
-                  <div>
-                    <div className="font-medium">{t.name}</div>
-                    <div className="text-muted-foreground text-xs">/{t.slug}</div>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold uppercase text-muted-foreground"
+                    >
+                      {t.name.slice(0, 2)}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{t.name}</div>
+                      <div className="truncate text-xs text-muted-foreground">/{t.slug}</div>
+                    </div>
                   </div>
-                  <Badge variant={t.status === "active" ? "default" : "secondary"}>
+                  <Badge
+                    variant={
+                      t.status === "active"
+                        ? "success"
+                        : t.status === "pending"
+                          ? "warning"
+                          : t.status === "suspended"
+                            ? "destructive"
+                            : "secondary"
+                    }
+                    className="capitalize"
+                  >
                     {t.status}
                   </Badge>
                 </div>
@@ -131,21 +162,22 @@ export function AdminOverview() {
           </CardHeader>
           <CardContent className="space-y-2">
             {data.recentActions && data.recentActions.length > 0 ? (
-              data.recentActions.map((a) => (
-                <div
-                  key={a.id}
-                  className="flex items-center justify-between border-b py-1 last:border-b-0"
-                >
-                  <div>
-                    <div className="font-medium">
+              <ol className="relative ml-1.5 border-l border-border">
+                {data.recentActions.map((a) => (
+                  <li key={a.id} className="relative py-2 pl-5">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[5px] top-3.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-primary"
+                    />
+                    <div className="font-mono text-sm font-medium">
                       {a.module}.{a.action}
                     </div>
-                    <div className="text-muted-foreground text-xs">
+                    <div className="text-xs text-muted-foreground">
                       {a.actor?.type ?? "system"} · {date(a.occurredAt)}
                     </div>
-                  </div>
-                </div>
-              ))
+                  </li>
+                ))}
+              </ol>
             ) : (
               <EmptyState title="No recent actions" description="No audit events to show." />
             )}

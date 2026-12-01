@@ -5,8 +5,11 @@ import {
   BellRing,
   Check,
   Database,
+  FileCheck,
   FileDown,
+  KeyRound,
   LockKeyhole,
+  ScrollText,
   Menu,
   PanelsTopLeft,
   ShieldCheck,
@@ -36,6 +39,15 @@ export const Route = createFileRoute("/")({
   }),
   component: HomePage,
 });
+
+// Only capabilities the platform actually ships.
+const SAFEGUARDS = [
+  { icon: LockKeyhole, label: "Tenant-isolated data" },
+  { icon: ShieldCheck, label: "Role-based access control" },
+  { icon: KeyRound, label: "Multi-factor authentication" },
+  { icon: ScrollText, label: "Audit & access logs" },
+  { icon: FileCheck, label: "Data-subject requests" },
+];
 
 export function HomePage() {
   return (
@@ -98,6 +110,10 @@ function PublicHome() {
         </div>
       </header>
       <main>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[640px] bg-[radial-gradient(ellipse_60%_50%_at_70%_0%,color-mix(in_oklch,var(--color-primary)_12%,transparent),transparent)]"
+        />
         <section className="relative mx-auto grid max-w-7xl gap-14 px-5 pb-20 pt-20 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:px-8 lg:pb-28 lg:pt-28">
           <div className="relative z-10">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
@@ -127,6 +143,16 @@ function PublicHome() {
             </p>
           </div>
           <DashboardPreview />
+        </section>
+        <section aria-label="Platform safeguards" className="border-t border-border/70 bg-card/60">
+          <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-4 px-5 py-6 text-sm text-muted-foreground sm:grid-cols-3 lg:grid-cols-5 lg:px-8">
+            {SAFEGUARDS.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-2.5">
+                <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span className="font-medium">{label}</span>
+              </li>
+            ))}
+          </ul>
         </section>
         <section
           id="features"

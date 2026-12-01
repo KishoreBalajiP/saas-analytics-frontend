@@ -33,8 +33,12 @@ export function PublicAuthLayout({
           </nav>
         </div>
       </header>
-      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8 lg:py-16">
-        <div className={cn("w-full", contentClassName)}>{children}</div>
+      <main className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-10 sm:px-8 lg:py-16">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,color-mix(in_oklch,var(--color-primary)_9%,transparent),transparent)]"
+        />
+        <div className={cn("relative w-full", contentClassName)}>{children}</div>
       </main>
       <PublicFooter />
     </div>

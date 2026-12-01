@@ -37,13 +37,36 @@ import {
   numericKeys,
 } from "@/components/common/widgetAxes";
 
+// Tokens are full oklch() colors, so they are used directly (wrapping them in
+// hsl() produced an invalid color and unfilled charts).
 const PALETTE = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
 ];
+
+// Shared chart styling: quiet axes, horizontal grid, card-styled tooltip.
+const AXIS = {
+  axisLine: false,
+  tickLine: false,
+  tick: { fontSize: 11, fill: "var(--muted-foreground)" },
+} as const;
+const GRID = { strokeDasharray: "3 3", stroke: "var(--border)", vertical: false } as const;
+const TOOLTIP_STYLE = {
+  contentStyle: {
+    background: "var(--popover)",
+    border: "1px solid var(--border)",
+    borderRadius: 8,
+    boxShadow: "0 8px 24px oklch(0.22 0.05 250 / 0.12)",
+    fontSize: 12,
+    color: "var(--popover-foreground)",
+  },
+  labelStyle: { fontWeight: 600, marginBottom: 4, color: "var(--popover-foreground)" },
+  cursor: { fill: "var(--muted)", opacity: 0.6 },
+} as const;
+const LEGEND_STYLE = { wrapperStyle: { fontSize: 12, paddingTop: 8 }, iconType: "circle" } as const;
 
 type Row = Record<string, unknown>;
 
@@ -156,8 +179,10 @@ export function WidgetView({
     const value = metricKey ? row[metricKey] : undefined;
     return (
       <div>
-        <div className="font-display text-4xl font-semibold tabular-nums">{fmt(value)}</div>
-        <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
+        <div className="font-display text-4xl font-semibold tracking-tight tabular-nums text-foreground">
+          {fmt(value)}
+        </div>
+        <p className="mt-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {metricKey ?? "value"}
         </p>
         <Footnotes result={result!} />
@@ -191,7 +216,11 @@ export function WidgetView({
                   return (
                     <TableCell
                       key={column}
-                      className="max-w-[16rem] truncate py-1.5 font-mono text-xs"
+                      className={
+                        measures.has(column)
+                          ? "max-w-[16rem] truncate py-2 text-right text-sm tabular-nums"
+                          : "max-w-[16rem] truncate py-2 text-sm"
+                      }
                       title={String(text)}
                     >
                       {text}
@@ -256,23 +285,24 @@ export function WidgetView({
     return (
       <div>
         <ResponsiveContainer width="100%" height={height}>
-          <ScatterChart>
-            <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+          <ScatterChart margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <CartesianGrid {...GRID} />
             <XAxis
+              {...AXIS}
               type="number"
               dataKey={xKey}
               name={xKey}
-              tick={{ fontSize: 11 }}
               tickFormatter={(v) => fmt(v)}
             />
             <YAxis
+              {...AXIS}
               type="number"
               dataKey={yKey}
               name={yKey}
-              tick={{ fontSize: 11 }}
+              width={56}
               tickFormatter={(v) => fmt(v)}
             />
-            <Tooltip formatter={(v) => fmt(v)} />
+            <Tooltip {...TOOLTIP_STYLE} formatter={(v) => fmt(v)} />
             <Scatter name={nameKey} data={data} fill={PALETTE[0]} />
           </ScatterChart>
         </ResponsiveContainer>
@@ -287,15 +317,19 @@ export function WidgetView({
       <div>
         <ResponsiveContainer width="100%" height={height}>
           <PieChart>
-            <Tooltip formatter={(v) => fmt(v)} />
-            <Legend />
+            <Tooltip {...TOOLTIP_STYLE} formatter={(v) => fmt(v)} />
+            <Legend {...LEGEND_STYLE} />
             <Pie
               data={data}
               dataKey={key}
               nameKey={nameKey}
-              outerRadius={90}
-              {...(type === "doughnut" ? { innerRadius: 50 } : {})}
-              label
+              outerRadius="78%"
+              paddingAngle={type === "doughnut" ? 2 : 0}
+              stroke="var(--card)"
+              strokeWidth={2}
+              {...(type === "doughnut" ? { innerRadius: "52%" } : {})}
+              label={data.length <= 6}
+              labelLine={false}
             >
               {data.map((_, index) => (
                 <Cell key={index} fill={PALETTE[index % PALETTE.length]} />
@@ -313,18 +347,16 @@ export function WidgetView({
     return (
       <div>
         <ResponsiveContainer width="100%" height={height}>
-          <Chart data={data}>
-            <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-            <XAxis
-              dataKey={nameKey}
-              tick={{ fontSize: 11 }}
-              {...(xLabel
-                ? { label: { value: xLabel, position: "insideBottom", offset: -2 } }
-                : {})}
+          <Chart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <CartesianGrid {...GRID} />
+            <XAxis {...AXIS} dataKey={nameKey} minTickGap={16} />
+            <YAxis {...AXIS} width={56} tickFormatter={(v) => fmt(v)} />
+            <Tooltip
+              {...TOOLTIP_STYLE}
+              cursor={{ stroke: "var(--border)" }}
+              formatter={(v) => fmt(v)}
             />
-            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => fmt(v)} />
-            <Tooltip formatter={(v) => fmt(v)} />
-            <Legend />
+            {valueKeys.length > 1 ? <Legend {...LEGEND_STYLE} /> : null}
             {valueKeys.map((key, index) =>
               type === "line" ? (
                 <Line
@@ -333,7 +365,8 @@ export function WidgetView({
                   dataKey={key}
                   stroke={PALETTE[index % PALETTE.length]}
                   strokeWidth={2}
-                  dot={false}
+                  dot={data.length <= 12 ? { r: 3, strokeWidth: 0 } : false}
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--card)" }}
                 />
               ) : (
                 <Area
@@ -341,8 +374,9 @@ export function WidgetView({
                   type="monotone"
                   dataKey={key}
                   stroke={PALETTE[index % PALETTE.length]}
+                  strokeWidth={2}
                   fill={PALETTE[index % PALETTE.length]}
-                  fillOpacity={0.25}
+                  fillOpacity={0.15}
                 />
               ),
             )}
@@ -357,18 +391,19 @@ export function WidgetView({
   return (
     <div>
       <ResponsiveContainer width="100%" height={height}>
-        <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-          <XAxis dataKey={nameKey} tick={{ fontSize: 11 }} />
-          <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => fmt(v)} />
-          <Tooltip formatter={(v) => fmt(v)} />
-          <Legend />
+        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <CartesianGrid {...GRID} />
+          <XAxis {...AXIS} dataKey={nameKey} minTickGap={8} />
+          <YAxis {...AXIS} width={56} tickFormatter={(v) => fmt(v)} />
+          <Tooltip {...TOOLTIP_STYLE} formatter={(v) => fmt(v)} />
+          {valueKeys.length > 1 ? <Legend {...LEGEND_STYLE} /> : null}
           {valueKeys.map((key, index) => (
             <Bar
               key={key}
               dataKey={key}
               fill={PALETTE[index % PALETTE.length]}
               radius={[4, 4, 0, 0]}
+              maxBarSize={48}
             />
           ))}
         </BarChart>
