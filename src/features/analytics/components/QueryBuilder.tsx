@@ -231,8 +231,10 @@ export function QueryBuilder({
   return (
     <div className="space-y-6">
       {/* Connector selection */}
-      <fieldset className="space-y-2">
-        <Label className="text-sm font-medium">Dataset / Connectors</Label>
+      <fieldset className="space-y-2 border-t border-border pt-5 first:border-t-0 first:pt-0">
+        <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Dataset / Connectors
+        </Label>
         {connectors.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             No connectors available. Create one first.
@@ -263,9 +265,11 @@ export function QueryBuilder({
       <Separator />
 
       {/* Metrics */}
-      <fieldset className="space-y-3">
+      <fieldset className="space-y-3 border-t border-border pt-5 first:border-t-0 first:pt-0">
         <div className="flex items-center justify-between">
-          <Label className="text-sm font-medium">Metrics</Label>
+          <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Metrics
+          </Label>
           <Button variant="ghost" size="sm" onClick={addMetric}>
             <Plus className="mr-1 h-3.5 w-3.5" /> Add
           </Button>
@@ -340,9 +344,11 @@ export function QueryBuilder({
       <Separator />
 
       {/* Group By */}
-      <fieldset className="space-y-3">
+      <fieldset className="space-y-3 border-t border-border pt-5 first:border-t-0 first:pt-0">
         <div className="flex items-center justify-between">
-          <Label className="text-sm font-medium">Group By</Label>
+          <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Group By
+          </Label>
           <Button variant="ghost" size="sm" onClick={addGroupBy}>
             <Plus className="mr-1 h-3.5 w-3.5" /> Add
           </Button>
@@ -384,9 +390,11 @@ export function QueryBuilder({
       <Separator />
 
       {/* Filters */}
-      <fieldset className="space-y-3">
+      <fieldset className="space-y-3 border-t border-border pt-5 first:border-t-0 first:pt-0">
         <div className="flex items-center justify-between">
-          <Label className="text-sm font-medium">Filters</Label>
+          <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Filters
+          </Label>
           <div className="flex items-center gap-3">
             {filters.length > 1 && (
               <Select value={filtersOp} onValueChange={(v) => setFiltersOp(v as "and" | "or")}>
@@ -456,8 +464,10 @@ export function QueryBuilder({
       <Separator />
 
       {/* Date Range */}
-      <fieldset className="space-y-2">
-        <Label className="text-sm font-medium">Date Range</Label>
+      <fieldset className="space-y-2 border-t border-border pt-5 first:border-t-0 first:pt-0">
+        <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Date Range
+        </Label>
         <DateRangeFields
           idPrefix="query"
           value={dateRange}
@@ -487,7 +497,9 @@ export function QueryBuilder({
             {/* Order By */}
             <fieldset className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium">Sort by</Label>
+                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Sort by
+                </Label>
                 <Button variant="ghost" size="sm" onClick={addOrderBy}>
                   <Plus className="mr-1 h-3.5 w-3.5" /> Add
                 </Button>
@@ -527,7 +539,9 @@ export function QueryBuilder({
 
             {/* Pagination */}
             <fieldset className="space-y-2">
-              <Label className="text-sm font-medium">Pagination</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Pagination
+              </Label>
               <div className="flex items-center gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Page</Label>

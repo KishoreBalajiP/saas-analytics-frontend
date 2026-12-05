@@ -755,7 +755,9 @@ export function ReportForm({ report, onClose }: { report?: Report; onClose: () =
                 />
               </Label>
               <fieldset className="space-y-2 sm:col-span-2">
-                <legend className="text-sm font-medium">Date range (optional)</legend>
+                <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Date range (optional)
+                </legend>
                 <p className="text-xs text-muted-foreground">
                   Only include rows whose date column falls in this period. Relative periods such as
                   “Last 30 days” move forward each time the report runs.

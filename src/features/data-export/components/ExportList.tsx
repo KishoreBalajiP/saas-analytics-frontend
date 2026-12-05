@@ -22,7 +22,7 @@ export function ExportList({
     <ul className="space-y-1 text-sm" aria-label="Data exports">
       {rows.map((row) => (
         <li key={row.exportId} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
-          <Badge variant={row.status === "completed" ? "default" : "secondary"}>
+          <Badge variant={row.status === "completed" ? "success" : "secondary"}>
             {statusLabel(row.status)}
           </Badge>
           <span className="text-muted-foreground">

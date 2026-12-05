@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Brand } from "@/components/common/Brand";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MfaEnrollment } from "@/features/admin/security/MfaEnrollment";
 import { tenantEnrollmentApi } from "@/features/auth/api/tenantSecurity";
 import { TenantSessionProvider, useTenantSession } from "@/lib/auth/session";
@@ -20,10 +21,15 @@ function TenantMfaSetup() {
   const navigate = useNavigate();
   const { refetch } = useTenantSession();
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,color-mix(in_oklch,var(--color-primary)_9%,transparent),transparent)] px-4 py-12">
+      <Brand />
+      <Card className="w-full max-w-md border-border/80 shadow-lifted">
         <CardHeader>
-          <CardTitle>Set up multi-factor authentication</CardTitle>
+          <CardTitle className="text-2xl">Set up multi-factor authentication</CardTitle>
+          <CardDescription>
+            Your workspace requires an authenticator app. Scan the code, then enter the 6-digit code
+            it shows to finish signing in.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <MfaEnrollment

@@ -82,7 +82,7 @@ export function ExportStatusCard({
             Export <span className="font-mono">{exportId}</span>:{" "}
             <Badge
               variant={
-                status === "completed" ? "default" : status === "failed" ? "destructive" : "outline"
+                status === "completed" ? "success" : status === "failed" ? "destructive" : "outline"
               }
               className="capitalize"
             >

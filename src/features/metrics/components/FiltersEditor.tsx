@@ -167,7 +167,9 @@ export function FiltersEditor({
     onChange(value.map((d, j) => (j === i ? { ...d, ...patch } : d)));
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Filters (optional)</legend>
+      <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        Filters (optional)
+      </legend>
       <p className="text-xs text-muted-foreground">{help}</p>
       {value.map((d, i) => (
         <div key={i} className="flex flex-wrap items-center gap-2">

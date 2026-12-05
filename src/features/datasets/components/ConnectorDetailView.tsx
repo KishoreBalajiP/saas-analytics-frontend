@@ -68,7 +68,7 @@ function formatDate(value?: string | null) {
 }
 
 function statusVariant(status: string) {
-  if (status === "active") return "default" as const;
+  if (status === "active") return "success" as const;
   if (status === "paused") return "secondary" as const;
   return "destructive" as const;
 }

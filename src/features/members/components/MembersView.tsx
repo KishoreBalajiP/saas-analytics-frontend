@@ -399,7 +399,9 @@ function RoleEditor({
           }}
         >
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Roles</legend>
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Roles
+            </legend>
             {roles.map((role) => (
               <label key={role.id} className="flex items-start gap-2 text-sm">
                 <input

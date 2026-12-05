@@ -157,7 +157,7 @@ function NotificationCard({
               onClick={() => read.mutate()}
               disabled={read.isPending}
             >
-              Read
+              Mark as read
             </Button>
           )}
           {canDelete && (

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ErrorState, InlineFieldErrors, TableSkeleton } from "@/components/common/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -117,15 +118,19 @@ export function DashboardEditor({ dashboardId }: { dashboardId: string }) {
         ) : null}
       </div>
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">Widgets</h2>
             <p className="text-sm text-muted-foreground">
               Configure the analytics query and preserved grid position.
             </p>
           </div>
-          <Button size="sm" onClick={() => setSelectedWidget(null)}>
-            <Plus className="mr-1 h-4 w-4" /> Add
+          <Button
+            size="sm"
+            variant={selectedWidget ? "outline" : "default"}
+            onClick={() => setSelectedWidget(null)}
+          >
+            <Plus className="h-4 w-4" /> Add widget
           </Button>
         </div>
         <WidgetBuilder
@@ -141,25 +146,48 @@ export function DashboardEditor({ dashboardId }: { dashboardId: string }) {
           }}
         />
         {widgets.length === 0 ? (
-          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-            No widgets configured.
+          <p className="rounded-lg border border-dashed bg-card p-4 text-center text-sm text-muted-foreground">
+            No widgets configured yet. Use the form above to add the first one.
           </p>
         ) : (
-          <div className="space-y-2">
-            {widgets.map((widget) => (
-              <button
-                key={widget._id}
-                type="button"
-                className="flex w-full items-center justify-between rounded-md border p-3 text-left hover:bg-accent"
-                onClick={() => setSelectedWidget(widget)}
-              >
-                <span>
-                  <span className="font-medium">{widget.name}</span>
-                  <span className="ml-2 text-xs text-muted-foreground">{widget.type}</span>
-                </span>
-                <Badge variant="outline">Edit</Badge>
-              </button>
-            ))}
+          <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card">
+            <p className="border-b border-border bg-muted/40 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {widgets.length} widget{widgets.length === 1 ? "" : "s"} on this dashboard
+            </p>
+            <ul className="divide-y divide-border">
+              {widgets.map((widget) => {
+                const selected = selectedWidget?._id === widget._id;
+                return (
+                  <li key={widget._id}>
+                    <button
+                      type="button"
+                      aria-current={selected ? "true" : undefined}
+                      className={cn(
+                        "relative flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        selected && "bg-primary/5",
+                      )}
+                      onClick={() => setSelectedWidget(widget)}
+                    >
+                      {selected ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary"
+                        />
+                      ) : null}
+                      <span className="min-w-0 truncate font-medium">{widget.name}</span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        <Badge variant="secondary" className="capitalize">
+                          {widget.type}
+                        </Badge>
+                        <span className="text-xs text-primary">
+                          {selected ? "Editing" : "Edit"}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
       </div>

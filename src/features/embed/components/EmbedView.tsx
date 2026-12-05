@@ -150,7 +150,7 @@ function EmbedTable({
       key: "status",
       header: "Status",
       render: (token: EmbedToken) => (
-        <Badge variant={token.status === "active" ? "default" : "secondary"} className="capitalize">
+        <Badge variant={token.status === "active" ? "success" : "secondary"} className="capitalize">
           {token.status}
         </Badge>
       ),

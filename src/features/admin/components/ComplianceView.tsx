@@ -99,7 +99,7 @@ export function ComplianceView() {
       header: "Status",
       render: (row) => (
         <Badge
-          variant={row.status === "completed" ? "default" : "secondary"}
+          variant={row.status === "completed" ? "success" : "secondary"}
           className="capitalize"
         >
           {String(row.status).replace("_", " ")}

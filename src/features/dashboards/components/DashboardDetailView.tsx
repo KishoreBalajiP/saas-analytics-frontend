@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Loader2, MoreHorizontal, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
 import { AppLink } from "@/components/common/AppLink";
@@ -165,7 +165,7 @@ export function DashboardDetailView({ dashboardId }: { dashboardId: string }) {
         <div>
           <div className="mb-2 flex items-center gap-2">
             <Badge
-              variant={dashboard.status === "published" ? "default" : "secondary"}
+              variant={dashboard.status === "published" ? "success" : "secondary"}
               className="capitalize"
             >
               {dashboard.status}
@@ -267,28 +267,34 @@ export function DashboardDetailView({ dashboardId }: { dashboardId: string }) {
             return (
               <Card
                 key={widget._id}
-                className="overflow-hidden"
+                // Full width on small screens; the saved grid position applies
+                // from the lg breakpoint, where 12 columns have room.
+                className={
+                  widget.position
+                    ? "col-span-12 overflow-hidden lg:[grid-column:var(--widget-col)] lg:[grid-row:var(--widget-row)]"
+                    : "col-span-12 overflow-hidden lg:col-span-6"
+                }
                 style={
                   widget.position
-                    ? {
-                        gridColumn: `${Math.max(1, Math.min(12, widget.position.x + 1))} / span ${Math.max(1, Math.min(12, widget.position.w))}`,
-                        gridRow: `${Math.max(1, widget.position.y + 1)} / span ${Math.max(1, widget.position.h)}`,
-                      }
+                    ? ({
+                        "--widget-col": `${Math.max(1, Math.min(12, widget.position.x + 1))} / span ${Math.max(1, Math.min(12, widget.position.w))}`,
+                        "--widget-row": `${Math.max(1, widget.position.y + 1)} / span ${Math.max(1, widget.position.h)}`,
+                      } as CSSProperties)
                     : undefined
                 }
               >
-                <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center justify-between text-base">
-                    <span>{widget.name}</span>
-                    <span className="flex items-center gap-1.5">
+                <CardHeader className="border-b border-border px-5 py-3">
+                  <CardTitle className="flex items-center justify-between gap-2 text-sm font-semibold">
+                    <span className="truncate">{widget.name}</span>
+                    <span className="flex shrink-0 items-center gap-1.5">
                       <BrokenBadge entity={widget} />
-                      <Badge variant="outline" className="capitalize">
+                      <Badge variant="secondary" className="capitalize">
                         {widget.type}
                       </Badge>
                     </span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-0">
+                <CardContent className="p-5">
                   {isBroken(widget) ? (
                     <BrokenDependencyState entity={widget} resource="widget" />
                   ) : execution?.error ? (

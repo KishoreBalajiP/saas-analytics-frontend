@@ -156,7 +156,7 @@ function ApiKeyTable({
       key: "status",
       header: "Status",
       render: (key) => (
-        <Badge variant={key.status === "active" ? "default" : "secondary"} className="capitalize">
+        <Badge variant={key.status === "active" ? "success" : "secondary"} className="capitalize">
           {key.status}
         </Badge>
       ),
@@ -410,7 +410,9 @@ function ApiKeyForm({ onClose }: { onClose: () => void }) {
             />
           </Label>
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Scopes</legend>
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Scopes
+            </legend>
             {API_KEY_SCOPES.map((scope) => (
               <label key={scope} className="flex items-center gap-2 text-sm">
                 <input

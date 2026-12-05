@@ -30,15 +30,16 @@ function SettingsPage() {
         description="Configure your workspace preferences and integrations."
         crumbs={[{ label: "Dashboard", to: "/dashboard" }, { label: "Settings" }]}
       />
-      <div className="space-y-6">
-        <WorkspaceTimezoneCard />
-        <SupportAccessCard />
+      {/* Readable width; ordered by how often admins need each section. */}
+      <div className="max-w-4xl space-y-6">
         {/* members: members, roles and ownership entry points (roadmap 2.10). */}
         <WorkspaceAdminLinks />
+        <WorkspaceSecurityCard />
+        <WorkspaceTimezoneCard />
         <WorkspaceFeaturesCard />
+        <SupportAccessCard />
         {/* backups: workspace data export (roadmap 2.9). */}
         <DataExportCard />
-        <WorkspaceSecurityCard />
       </div>
     </TenantPortal>
   );

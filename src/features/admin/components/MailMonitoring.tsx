@@ -18,12 +18,13 @@ function date(value?: string | null) {
   return value ? new Date(value).toLocaleString() : "—";
 }
 
-type Variant = "default" | "secondary" | "destructive" | "outline";
+type Variant = "default" | "secondary" | "destructive" | "outline" | "success" | "warning";
 
 function statusVariant(status?: string | null): Variant {
-  if (status === "ok" || status === "sent") return "default";
+  if (status === "ok" || status === "sent") return "success";
   if (status === "down" || status === "dead") return "destructive";
-  if (status === "degraded" || status === "retrying" || status === "sending") return "secondary";
+  if (status === "degraded" || status === "retrying") return "warning";
+  if (status === "sending") return "secondary";
   return "outline";
 }
 

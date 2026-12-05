@@ -217,8 +217,10 @@ export function WidgetBuilder({
             <FieldErrors messages={[...errs("datasetId"), ...errs("query.connectorIds")]} />
           </div>
 
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Metrics</legend>
+          <fieldset className="space-y-2 border-t border-border pt-4">
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Metrics
+            </legend>
             {state.metrics.map((m, i) =>
               m.ref ? (
                 <div key={i} className="flex items-center justify-between gap-2 text-sm">
@@ -309,8 +311,10 @@ export function WidgetBuilder({
             )}
           </fieldset>
 
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Group by</legend>
+          <fieldset className="space-y-2 border-t border-border pt-4">
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Group by
+            </legend>
             {state.groupBy.map((g, i) => (
               <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
                 <Input
@@ -362,8 +366,10 @@ export function WidgetBuilder({
             </Button>
           </fieldset>
 
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Filters</legend>
+          <fieldset className="space-y-2 border-t border-border pt-4">
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Filters
+            </legend>
             {state.filters.map((f, i) => (
               <div key={i} className="grid grid-cols-[1fr_auto_1fr_auto] gap-2">
                 <Input
@@ -432,8 +438,10 @@ export function WidgetBuilder({
             </Button>
           </fieldset>
 
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Date range</legend>
+          <fieldset className="space-y-2 border-t border-border pt-4">
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Date range
+            </legend>
             <DateRangeFields
               idPrefix="builder"
               value={state.dateRange}
@@ -443,8 +451,10 @@ export function WidgetBuilder({
             <FieldErrors messages={errs("query.dateRange")} />
           </fieldset>
 
-          <fieldset className="grid gap-3 sm:grid-cols-2">
-            <legend className="mb-1 text-sm font-medium">Display</legend>
+          <fieldset className="grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Display
+            </legend>
             {["bar", "line", "area", "pie", "doughnut", "scatter"].includes(state.type) ? (
               <div className="space-y-1">
                 <Label htmlFor="builder-x">Category / time axis</Label>

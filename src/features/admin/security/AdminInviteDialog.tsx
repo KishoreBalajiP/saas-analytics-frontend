@@ -129,7 +129,9 @@ function InviteForm({
           />
         </div>
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Admin type</legend>
+          <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Admin type
+          </legend>
           {TYPES.filter((type) => type.value !== "super" || canInviteSuper).map((type) => (
             <label key={type.value} className="flex items-start gap-2 text-sm">
               <input

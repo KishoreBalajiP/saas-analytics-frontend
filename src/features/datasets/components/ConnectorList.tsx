@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Database, FileSpreadsheet, Globe, Plus, Trash2, Webhook } from "lucide-react";
+import { Database, FileSpreadsheet, Globe, Plus, Search, Trash2, Webhook } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -38,7 +38,7 @@ const TYPE_META: Record<
 };
 
 function statusVariant(status: string) {
-  if (status === "active") return "default" as const;
+  if (status === "active") return "success" as const;
   if (status === "paused") return "secondary" as const;
   return "destructive" as const;
 }
@@ -103,7 +103,10 @@ export function ConnectorList() {
       key: "name",
       header: "Name",
       render: (row) => (
-        <AppLink to={`/datasets/${row._id}` as string} className="font-medium hover:underline">
+        <AppLink
+          to={`/datasets/${row._id}` as string}
+          className="font-medium text-foreground hover:text-primary hover:underline"
+        >
           {row.name}
         </AppLink>
       ),
@@ -159,6 +162,7 @@ export function ConnectorList() {
                   variant="ghost"
                   size="sm"
                   className="text-destructive hover:text-destructive"
+                  aria-label={`Delete ${row.name}`}
                   onClick={() => setPendingDelete(row)}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -197,7 +201,10 @@ export function ConnectorList() {
   const rows = (query.data?.data ?? []) as ConnectorRow[];
   const meta = query.data?.meta as PaginationMeta | undefined;
 
-  if (!rows.length) {
+  const filtering = Boolean(search.trim() || typeFilter);
+  // Only a workspace with no connectors at all gets the onboarding empty
+  // state; an empty search keeps the toolbar so the filter can be cleared.
+  if (!rows.length && !filtering) {
     return (
       <>
         <EmptyState
@@ -224,27 +231,30 @@ export function ConnectorList() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1 h-3.5 w-3.5" /> New connector
-        </Button>
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => {
-            setPage(1);
-            setSearch(event.target.value);
-          }}
-          placeholder="Search connectors…"
-          className="h-9 w-64 rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-          aria-label="Search connectors"
-        />
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => {
+              setPage(1);
+              setSearch(event.target.value);
+            }}
+            placeholder="Search connectors…"
+            className="h-9 w-64 rounded-md border border-input bg-card pl-8 pr-3 text-sm shadow-card placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-label="Search connectors"
+          />
+        </div>
         <select
           value={typeFilter}
           onChange={(event) => {
             setPage(1);
             setTypeFilter(event.target.value);
           }}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="h-9 rounded-md border border-input bg-card px-3 text-sm shadow-card focus:outline-none focus:ring-2 focus:ring-ring"
           aria-label="Filter by connector type"
         >
           <option value="">All types</option>
@@ -253,6 +263,22 @@ export function ConnectorList() {
           <option value="mongodb">MongoDB</option>
           <option value="webhook">Webhook</option>
         </select>
+        {filtering ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setPage(1);
+              setSearch("");
+              setTypeFilter("");
+            }}
+          >
+            Clear filters
+          </Button>
+        ) : null}
+        <Button size="sm" className="ml-auto" onClick={() => setCreateOpen(true)}>
+          <Plus className="h-4 w-4" /> New connector
+        </Button>
       </div>
 
       <DataTable<ConnectorRow>
@@ -261,6 +287,7 @@ export function ConnectorList() {
         meta={meta}
         onPageChange={setPage}
         getRowId={(row) => row._id}
+        emptyMessage="No connectors match your search or filter."
       />
 
       <CreateConnectorDialog

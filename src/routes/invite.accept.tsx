@@ -44,9 +44,9 @@ function AcceptInvitationPage() {
         <div className="flex justify-center">
           <Brand />
         </div>
-        <Card>
+        <Card className="mx-auto w-full max-w-md border-border/80 shadow-lifted">
           <CardHeader>
-            <CardTitle>Accept your Analivo invitation</CardTitle>
+            <CardTitle className="text-2xl">Accept your invitation</CardTitle>
             <CardDescription>
               {invitation.data
                 ? `${invitation.data.tenant.name} · ${invitation.data.invitedEmail} · ${invitation.data.role}`

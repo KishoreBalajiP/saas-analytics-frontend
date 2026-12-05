@@ -119,12 +119,12 @@ export function RegistrationPage() {
 
   if (isSubmitted) {
     return (
-      <Card className="w-full max-w-md mx-auto">
+      <Card className="mx-auto w-full max-w-md border-border/80 shadow-lifted">
         <CardHeader>
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <MailQuestion className="h-5 w-5" />
           </div>
-          <CardTitle>Verify your email</CardTitle>
+          <CardTitle className="text-2xl">Verify your email</CardTitle>
           <CardDescription>
             {verificationSent
               ? "We sent a confirmation link to your inbox. Complete verification to activate your account."
@@ -190,7 +190,7 @@ export function RegistrationPage() {
           ? "Your owner account is ready. Sign in to continue setup."
           : "The link may have expired, already been used, or the workspace may be restricted.";
     return (
-      <Card className="w-full max-w-md mx-auto">
+      <Card className="mx-auto w-full max-w-md border-border/80 shadow-lifted">
         <CardHeader>
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
             {verificationState === "checking" ? (
@@ -201,7 +201,7 @@ export function RegistrationPage() {
               <AlertCircle className="h-5 w-5" />
             )}
           </div>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle className="text-2xl">{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -237,12 +237,12 @@ export function RegistrationPage() {
 
   return (
     <PublicAuthLayout contentClassName="max-w-2xl">
-      <Card className="mx-auto w-full max-w-2xl">
+      <Card className="mx-auto w-full max-w-2xl border-border/80 shadow-lifted">
         <CardHeader>
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <MailQuestion className="h-5 w-5" />
           </div>
-          <CardTitle>Create your Analivo workspace</CardTitle>
+          <CardTitle className="text-2xl">Create your Analivo workspace</CardTitle>
           <CardDescription>
             Set up your workspace, confirm your email, and start connecting data in minutes.
           </CardDescription>
@@ -395,7 +395,7 @@ export function AccessPage({
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <CheckCircle2 className="h-5 w-5" />
           </div>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle className="text-2xl">{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

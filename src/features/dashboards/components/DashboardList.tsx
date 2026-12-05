@@ -118,7 +118,7 @@ export function DashboardList() {
       header: "Status",
       render: (row) => (
         <Badge
-          variant={row.status === "published" ? "default" : "secondary"}
+          variant={row.status === "published" ? "success" : "secondary"}
           className="capitalize"
         >
           {row.status}

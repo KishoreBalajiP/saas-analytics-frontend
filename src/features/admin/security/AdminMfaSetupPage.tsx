@@ -28,7 +28,7 @@ export function AdminMfaSetupPage() {
 
   if (status !== "authenticated") {
     return (
-      <div className="flex min-h-screen items-center justify-center p-8">
+      <div className="flex min-h-screen items-center justify-center bg-sidebar p-8">
         <Skeleton className="h-40 w-full max-w-md" />
       </div>
     );

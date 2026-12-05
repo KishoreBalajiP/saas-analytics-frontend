@@ -46,7 +46,7 @@ export function DiagnosticsView({ d }: { d: SupportDiagnostics }) {
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           {d.tenant.name ?? d.tenant.id}
-          <Badge variant={d.tenant.status === "active" ? "default" : "destructive"}>
+          <Badge variant={d.tenant.status === "active" ? "success" : "destructive"}>
             {d.tenant.status ?? "unknown"}
           </Badge>
           {d.subscription.writeBlocked ? <Badge variant="destructive">Writes blocked</Badge> : null}

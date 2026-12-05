@@ -25,9 +25,9 @@ function ForgotPasswordPage() {
   });
 
   return (
-    <Card className="w-full max-w-xl">
+    <Card className="mx-auto w-full max-w-md border-border/80 shadow-lifted">
       <CardHeader>
-        <CardTitle>Reset your password</CardTitle>
+        <CardTitle className="text-2xl">Reset your password</CardTitle>
         <CardDescription>
           We'll email a reset link if an account exists for that address.
         </CardDescription>

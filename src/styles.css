@@ -164,6 +164,19 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Hand-styled native fields (many views use plain <select>/<input>) get a
+     visible focus ring; components that set their own ring override this. */
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 1px;
+  }
+
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
   ::selection {
     background-color: color-mix(in oklch, var(--color-primary) 22%, transparent);
   }
@@ -176,8 +189,7 @@
   /* Quiet, thin scrollbars in app surfaces. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklch, var(--color-muted-foreground) 35%, transparent)
-      transparent;
+    scrollbar-color: color-mix(in oklch, var(--color-muted-foreground) 35%, transparent) transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -206,8 +218,7 @@
 }
 
 @utility sidebar-scroll {
-  scrollbar-color: color-mix(in oklch, var(--color-sidebar-foreground) 20%, transparent)
-    transparent;
+  scrollbar-color: color-mix(in oklch, var(--color-sidebar-foreground) 20%, transparent) transparent;
 }
 
 @utility text-numeric {

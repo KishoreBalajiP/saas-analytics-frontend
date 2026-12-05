@@ -20,12 +20,13 @@ function duration(ms?: number | null) {
   return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
 }
 
-type Variant = "default" | "secondary" | "destructive" | "outline";
+type Variant = "default" | "secondary" | "destructive" | "outline" | "success" | "warning";
 
 function statusVariant(status?: string | null): Variant {
-  if (status === "ok" || status === "succeeded") return "default";
+  if (status === "ok" || status === "succeeded") return "success";
   if (status === "failed" || status === "abandoned" || status === "down") return "destructive";
-  if (status === "degraded" || status === "running") return "secondary";
+  if (status === "degraded") return "warning";
+  if (status === "running") return "secondary";
   return "outline";
 }
 

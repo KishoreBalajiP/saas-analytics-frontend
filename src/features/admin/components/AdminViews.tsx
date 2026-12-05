@@ -215,7 +215,7 @@ export function TenantList() {
   return (
     <div className="space-y-4">
       <form
-        className="flex gap-2"
+        className="flex flex-wrap items-center gap-2"
         onSubmit={(event) => {
           event.preventDefault();
           setPage(1);
@@ -227,13 +227,14 @@ export function TenantList() {
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search tenants"
           aria-label="Search tenants"
+          className="w-full max-w-sm bg-card"
         />
         <Button type="submit" variant="outline">
-          <Search className="mr-1 h-4 w-4" /> Search
+          <Search className="h-4 w-4" /> Search
         </Button>
         {canCreate && (
-          <Button type="button" onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-1 h-4 w-4" /> Create
+          <Button type="button" className="ml-auto" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4" /> Create
           </Button>
         )}
       </form>
@@ -279,7 +280,7 @@ function TenantTable({
       header: "Status",
       render: (tenant) => (
         <Badge
-          variant={tenant.status === "active" ? "default" : "secondary"}
+          variant={tenant.status === "active" ? "success" : "secondary"}
           className="capitalize"
         >
           {tenant.status}
@@ -410,15 +411,41 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
         <CardHeader>
           <CardTitle>{tenant.name}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          <p>
-            Slug: <code>{tenant.slug}</code>
-          </p>
-          <p>
-            Status: <Badge className="capitalize">{tenant.status}</Badge>
-          </p>
-          <p>Created: {date(tenant.createdAt)}</p>
-          <div className="pt-2">
+        <CardContent className="space-y-4 text-sm">
+          <dl className="divide-y divide-border">
+            <div className="flex justify-between gap-3 py-2 first:pt-0">
+              <dt className="text-muted-foreground">Slug</dt>
+              <dd>
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+                  {tenant.slug}
+                </code>
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-muted-foreground">Status</dt>
+              <dd>
+                <Badge
+                  variant={
+                    tenant.status === "active"
+                      ? "success"
+                      : tenant.status === "pending"
+                        ? "warning"
+                        : tenant.status === "suspended"
+                          ? "destructive"
+                          : "secondary"
+                  }
+                  className="capitalize"
+                >
+                  {tenant.status}
+                </Badge>
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2 last:pb-0">
+              <dt className="text-muted-foreground">Created</dt>
+              <dd className="font-medium">{date(tenant.createdAt)}</dd>
+            </div>
+          </dl>
+          <div className="border-t border-border pt-4">
             <TenantLifecycleActions tenant={tenant} size="sm" />
           </div>
         </CardContent>
@@ -522,6 +549,47 @@ function InvitationPanel({ tenantId, canManage }: { tenantId: string; canManage:
   );
 }
 
+/** "activeUsers" / "max_rows" / "usage.connectors" → "Active users" / "Max rows" / "Usage · connectors". */
+function humanizeKey(key: string) {
+  return key
+    .split(".")
+    .map((part) =>
+      part
+        .replace(/_/g, " ")
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .toLowerCase()
+        .replace(/^./, (c) => c.toUpperCase()),
+    )
+    .join(" · ");
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+function formatRecordValue(item: unknown): string {
+  if (item === null || item === undefined || item === "") return "—";
+  if (typeof item === "boolean") return item ? "Yes" : "No";
+  if (typeof item === "number") return item.toLocaleString();
+  if (typeof item === "string" && ISO_DATE.test(item)) return date(item);
+  if (Array.isArray(item)) return item.length ? item.map(String).join(", ") : "—";
+  if (typeof item === "object") return `${Object.keys(item).length} fields`;
+  return String(item);
+}
+
+/** One level of nesting is shown inline; deeper objects are summarised. */
+function flattenRecord(value: Record<string, unknown>): Array<[string, unknown]> {
+  const out: Array<[string, unknown]> = [];
+  for (const [key, item] of Object.entries(value)) {
+    if (item && typeof item === "object" && !Array.isArray(item)) {
+      for (const [child, childValue] of Object.entries(item as Record<string, unknown>)) {
+        out.push([`${key}.${child}`, childValue]);
+      }
+    } else {
+      out.push([key, item]);
+    }
+  }
+  return out;
+}
+
 function AdminRecordCard({
   title,
   value,
@@ -544,13 +612,11 @@ function AdminRecordCard({
         ) : error ? (
           <ErrorState error={error} resource={title} />
         ) : value && Object.keys(value).length ? (
-          <dl className="space-y-2 text-sm">
-            {Object.entries(value).map(([key, item]) => (
-              <div key={key} className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">{key}</dt>
-                <dd className="font-medium">
-                  {typeof item === "object" ? "Available" : String(item ?? "—")}
-                </dd>
+          <dl className="divide-y divide-border text-sm">
+            {flattenRecord(value).map(([key, item]) => (
+              <div key={key} className="flex justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                <dt className="text-muted-foreground">{humanizeKey(key)}</dt>
+                <dd className="text-right font-medium tabular-nums">{formatRecordValue(item)}</dd>
               </div>
             ))}
           </dl>

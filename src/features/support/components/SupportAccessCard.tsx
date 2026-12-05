@@ -292,7 +292,7 @@ function SessionsTable({ data, mayChange }: { data: WorkspaceSupportAccess; mayC
                   ) : null}
                 </TableCell>
                 <TableCell className="space-x-1 whitespace-nowrap">
-                  <Badge variant={session.status === "active" ? "default" : "secondary"}>
+                  <Badge variant={session.status === "active" ? "success" : "secondary"}>
                     {sessionStatusLabel(session)}
                   </Badge>
                   {session.breakGlass ? <Badge variant="destructive">Break-glass</Badge> : null}

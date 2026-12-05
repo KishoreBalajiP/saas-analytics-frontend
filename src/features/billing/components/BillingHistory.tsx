@@ -30,8 +30,8 @@ function statusLabel(txn: BillingTransaction) {
 
 function statusVariant(
   txn: BillingTransaction,
-): "default" | "secondary" | "destructive" | "outline" {
-  if (txn.status === "captured") return "default";
+): "default" | "secondary" | "destructive" | "outline" | "success" {
+  if (txn.status === "captured") return "success";
   if (txn.status === "failed") return "destructive";
   if (txn.status === "pending" || txn.status === "authorized") return "outline";
   return "secondary";

@@ -38,9 +38,9 @@ function ResetPasswordPage() {
   const mismatch = confirm.length > 0 && confirm !== password;
 
   return (
-    <Card className="w-full max-w-xl">
+    <Card className="mx-auto w-full max-w-md border-border/80 shadow-lifted">
       <CardHeader>
-        <CardTitle>Choose a new password</CardTitle>
+        <CardTitle className="text-2xl">Choose a new password</CardTitle>
         <CardDescription>
           {token ? "Your reset token was read from the link." : "This link is missing its token."}
         </CardDescription>
