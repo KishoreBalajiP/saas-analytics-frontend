@@ -22,7 +22,7 @@ function InsightsPage() {
         description="Computed observations about your metrics. Narrative text is checked against the numbers."
         crumbs={[{ label: "Dashboard", to: "/dashboard" }, { label: "Insights" }]}
       />
-      <InsightFeed {...(metric ? { metric } : {})} />
+      <InsightFeed standalone {...(metric ? { metric } : {})} />
     </TenantPortal>
   );
 }

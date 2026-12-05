@@ -62,10 +62,12 @@ export function EmbedView() {
   const meta = query.data?.meta as PaginationMeta | undefined;
   return (
     <div className="space-y-4">
-      {canCreate && (
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1 h-4 w-4" /> Create embed token
-        </Button>
+      {canCreate && tokens.length > 0 && (
+        <div className="flex justify-end">
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4" /> Create embed token
+          </Button>
+        </div>
       )}
       {tokens.length ? (
         <EmbedTable

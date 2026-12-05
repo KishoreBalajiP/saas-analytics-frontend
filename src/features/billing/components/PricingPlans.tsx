@@ -256,13 +256,13 @@ export function PricingPlans({
             <Card
               key={plan.code}
               data-testid={`plan-${plan.code}`}
-              className={`h-full ${current ? "border-primary" : ""}`}
+              className={`h-full ${current ? "border-primary shadow-panel ring-1 ring-primary/30" : ""}`}
             >
               <CardHeader>
                 <CardTitle className="flex items-center justify-between text-base">
                   <span>{plan.displayName}</span>
                   {current ? (
-                    <Badge variant="secondary">Current</Badge>
+                    <Badge variant="default">Current</Badge>
                   ) : pendingPlanId === plan.code ? (
                     <Badge variant="outline">Pending</Badge>
                   ) : null}
@@ -280,7 +280,7 @@ export function PricingPlans({
                 <ul className="flex-1 space-y-1">
                   {features.map(([key]) => (
                     <li key={key} className="flex items-center gap-1">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />{" "}
+                      <CheckCircle2 className="h-3.5 w-3.5 text-success" />{" "}
                       {featurePresentation(key).label}
                     </li>
                   ))}
@@ -344,7 +344,7 @@ export function PricingPlans({
         {(phase === "verifying" || phase === "confirming") && (
           <p
             data-testid="checkout-confirming"
-            className="flex items-center gap-1 text-sm text-amber-700"
+            className="flex items-center gap-1 text-sm text-warning-foreground"
           >
             <Loader2 className="h-3.5 w-3.5 animate-spin" /> {detail}
           </p>
@@ -352,7 +352,7 @@ export function PricingPlans({
         {phase === "confirmed" && (
           <p
             data-testid="checkout-confirmed"
-            className="flex items-center gap-1 text-sm text-emerald-700"
+            className="flex items-center gap-1 text-sm text-success"
           >
             <CheckCircle2 className="h-3.5 w-3.5" /> {detail}
           </p>
@@ -360,7 +360,7 @@ export function PricingPlans({
         {phase === "delayed" && (
           <div
             data-testid="checkout-delayed"
-            className="flex flex-wrap items-center gap-2 text-sm text-amber-700"
+            className="flex flex-wrap items-center gap-2 text-sm text-warning-foreground"
           >
             <span>{detail}</span>
             <Button size="sm" variant="outline" onClick={refreshAll}>

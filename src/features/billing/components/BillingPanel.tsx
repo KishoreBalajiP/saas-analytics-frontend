@@ -218,7 +218,7 @@ export function BillingPanel({ tenantId }: { tenantId: string }) {
           </div>
           {pending && (
             <div
-              className="rounded-lg border border-amber-300/70 bg-amber-50 p-3 text-sm text-amber-950"
+              className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning-foreground"
               data-testid="pending-purchase"
             >
               <p className="font-medium">You have a payment awaiting confirmation.</p>

@@ -23,7 +23,7 @@ type Tone = "info" | "warning" | "danger";
 
 const TONE_CLASS: Record<Tone, string> = {
   info: "border-sky-300/70 bg-sky-50 text-sky-950",
-  warning: "border-amber-300/70 bg-amber-50 text-amber-950",
+  warning: "border-warning/40 bg-warning/10 text-warning-foreground",
   danger: "border-destructive/40 bg-destructive/5 text-destructive",
 };
 

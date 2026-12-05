@@ -214,11 +214,11 @@ export function TenantLoginPage() {
           </div>
           {showResend ? (
             <div
-              className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
+              className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm text-warning-foreground"
               role="status"
             >
               <p className="font-medium">Email verification required</p>
-              <p className="mt-1 text-amber-900/80">
+              <p className="mt-1 text-warning-foreground/80">
                 {resendSent
                   ? "Check your inbox for a fresh link, if this account is still awaiting verification."
                   : "Your credentials are valid, but this account must be verified before it can sign in."}

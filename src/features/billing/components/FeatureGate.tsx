@@ -30,13 +30,13 @@ export function FeatureLockedNotice({
     <div
       role="status"
       data-testid={`feature-locked-${feature}`}
-      className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-lg border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-950"
+      className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning-foreground"
     >
       <div className="flex items-start gap-2">
         <Lock className="mt-0.5 h-4 w-4 shrink-0" />
         <div>
           <p className="font-medium">{label} is not included in your plan</p>
-          <p className="mt-1 text-amber-900/80">
+          <p className="mt-1 text-warning-foreground/80">
             {description ??
               `Your ${planName ?? "current"} plan does not include ${label.toLowerCase()}. Upgrade to use it.`}
           </p>

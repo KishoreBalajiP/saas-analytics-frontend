@@ -49,7 +49,7 @@ const STATUS_BADGE: Record<UsageStatus, "default" | "secondary" | "destructive" 
 
 const BAR_CLASS: Record<UsageStatus, string> = {
   ok: "bg-primary",
-  warning: "bg-amber-500",
+  warning: "bg-warning",
   at_limit: "bg-destructive",
   over_limit: "bg-destructive",
   not_included: "bg-muted-foreground",
@@ -70,12 +70,12 @@ function StatusIcon({ status }: { status: UsageStatus }) {
   if (status === "at_limit" || status === "over_limit")
     return <XCircle className="h-3.5 w-3.5 text-destructive" aria-hidden />;
   if (status === "warning")
-    return <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden />;
+    return <AlertTriangle className="h-3.5 w-3.5 text-warning-foreground" aria-hidden />;
   if (status === "unlimited")
     return <InfinityIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />;
   if (status === "not_included")
     return <MinusCircle className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />;
-  return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden />;
+  return <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-hidden />;
 }
 
 function resetText(resetsAt: string | null) {
@@ -166,7 +166,7 @@ export function UsageSummaryView({ usage }: { usage: UsageSummary }) {
             "rounded-md border p-3 text-sm",
             blocked.length > 0
               ? "border-destructive/50 text-destructive"
-              : "border-amber-300/70 bg-amber-50 text-amber-950",
+              : "border-warning/40 bg-warning/10 text-warning-foreground",
           )}
         >
           {blocked.length > 0 ? (

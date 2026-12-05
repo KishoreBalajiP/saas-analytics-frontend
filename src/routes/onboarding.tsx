@@ -267,7 +267,7 @@ function OnboardingContent() {
                 </div>
               </div>
               {syncedConnector ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-label="Import complete" />
+                <CheckCircle2 className="h-5 w-5 text-success" aria-label="Import complete" />
               ) : null}
             </CardHeader>
             <CardContent className="space-y-4">
@@ -420,7 +420,7 @@ function OnboardingContent() {
                     </p>
                   ) : null}
                   {selectedConnectorStatus?.lastSyncedAt ? (
-                    <p className="text-sm text-emerald-700">
+                    <p className="text-sm text-success">
                       Last successful sync:{" "}
                       {new Date(selectedConnectorStatus.lastSyncedAt).toLocaleString()}
                     </p>
@@ -453,7 +453,7 @@ function OnboardingContent() {
                 </div>
               </div>
               {firstDashboard ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-label="Dashboard ready" />
+                <CheckCircle2 className="h-5 w-5 text-success" aria-label="Dashboard ready" />
               ) : null}
             </CardHeader>
             <CardContent className="space-y-4">
@@ -615,7 +615,7 @@ function ProgressItem({ label, complete }: { label: string; complete: boolean })
   return (
     <div className="flex items-center justify-between rounded-md border border-border p-3 text-sm">
       <span>{label}</span>
-      <span className={complete ? "font-medium text-emerald-700" : "text-muted-foreground"}>
+      <span className={complete ? "font-medium text-success" : "text-muted-foreground"}>
         {complete ? "Complete" : "Pending"}
       </span>
     </div>

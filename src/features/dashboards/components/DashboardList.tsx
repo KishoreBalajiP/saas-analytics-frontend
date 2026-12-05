@@ -183,9 +183,11 @@ export function DashboardList() {
   return (
     <div className="space-y-4">
       {canCreate && (
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1 h-4 w-4" /> Create dashboard
-        </Button>
+        <div className="flex justify-end">
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4" /> Create dashboard
+          </Button>
+        </div>
       )}
       <DataTable
         columns={columns}

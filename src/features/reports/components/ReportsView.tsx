@@ -93,10 +93,13 @@ export function ReportsView() {
   const meta = query.data?.meta as PaginationMeta | undefined;
   return (
     <div className="space-y-4">
-      {canCreate && (
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1 h-4 w-4" /> Create report
-        </Button>
+      {/* The empty state carries its own create button, so avoid a duplicate. */}
+      {canCreate && rows.length > 0 && (
+        <div className="flex justify-end">
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4" /> Create report
+          </Button>
+        </div>
       )}
       {!rows.length ? (
         <EmptyState
@@ -446,7 +449,7 @@ export function RunHistory({
                     {run.truncated ? (
                       <Badge
                         variant="outline"
-                        className="border-amber-500 text-amber-700"
+                        className="border-warning text-warning-foreground"
                         title="The result was larger than the export safety limit; the file holds the first rows only."
                       >
                         Truncated at {formatRows(run.rowLimit ?? run.rowCount)}

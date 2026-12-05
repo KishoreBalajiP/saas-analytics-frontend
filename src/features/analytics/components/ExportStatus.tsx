@@ -67,7 +67,7 @@ export function ExportStatus({
           <Badge variant="secondary">Ready</Badge>
           <span>{formatRows(data.rowCount)}</span>
           {data.truncated ? (
-            <Badge variant="outline" className="border-amber-500 text-amber-700">
+            <Badge variant="outline" className="border-warning text-warning-foreground">
               Truncated at {formatRows(data.rowLimit ?? data.rowCount)}
             </Badge>
           ) : null}
