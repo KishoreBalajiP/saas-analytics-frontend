@@ -167,7 +167,7 @@ export function FiltersEditor({
     onChange(value.map((d, j) => (j === i ? { ...d, ...patch } : d)));
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <legend className="mb-1 text-xs font-semibold text-muted-foreground">
         Filters (optional)
       </legend>
       <p className="text-xs text-muted-foreground">{help}</p>

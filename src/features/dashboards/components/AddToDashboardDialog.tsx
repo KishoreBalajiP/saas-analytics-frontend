@@ -168,7 +168,7 @@ export function AddToDashboardDialog({
               <Label htmlFor="atd-dashboard">Dashboard</Label>
               <select
                 id="atd-dashboard"
-                className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+                className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
                 value={selected}
                 onChange={(e) => setTarget(e.target.value)}
               >
@@ -215,7 +215,7 @@ export function AddToDashboardDialog({
               <Label htmlFor="atd-type">Widget type</Label>
               <select
                 id="atd-type"
-                className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+                className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
                 value={type}
                 onChange={(e) => setType(e.target.value as WidgetType)}
               >

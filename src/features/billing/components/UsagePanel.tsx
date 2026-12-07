@@ -101,7 +101,7 @@ function MetricTile({ metric, m }: { metric: string; m: UsageMetric }) {
   return (
     <div className="rounded-md border p-3" data-testid={`usage-${metric}`} data-status={status}>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-muted-foreground text-xs uppercase tracking-wide">{title}</div>
+        <div className="text-muted-foreground text-xs">{title}</div>
         <div className="flex items-center gap-1">
           <StatusIcon status={status} />
           <Badge variant={STATUS_BADGE[status]} className="text-[10px]">

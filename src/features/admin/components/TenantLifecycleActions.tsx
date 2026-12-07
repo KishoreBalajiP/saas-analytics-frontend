@@ -121,13 +121,13 @@ export function TenantLifecycleActions({
   if (available.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap justify-end gap-2">
       {available.map((spec) => (
         <AlertDialog key={spec.action} onOpenChange={(open) => !open && setReason("")}>
           <AlertDialogTrigger asChild>
             <Button
               size={size === "sm" ? "sm" : "default"}
-              variant={spec.destructive ? "destructive" : "outline"}
+              variant="outline"
               disabled={mutation.isPending}
             >
               {spec.label}

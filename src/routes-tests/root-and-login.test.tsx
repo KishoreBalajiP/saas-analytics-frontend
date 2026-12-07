@@ -44,7 +44,9 @@ describe("public homepage", () => {
 
   it("renders immediately without a session restoration screen", () => {
     renderWithQuery(<HomePage />);
-    expect(screen.getByRole("heading", { name: /turn your data into decisions/i })).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: /dashboards from the data you already have/i }),
+    ).toBeVisible();
     expect(
       screen
         .getAllByRole("link", { name: /get started/i })
@@ -59,7 +61,9 @@ describe("public homepage", () => {
     session.status = "authenticated";
     renderWithQuery(<HomePage />);
     expect(screen.getAllByRole("link", { name: /open dashboard/i }).length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { name: /turn your data into decisions/i })).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: /dashboards from the data you already have/i }),
+    ).toBeVisible();
   });
 });
 

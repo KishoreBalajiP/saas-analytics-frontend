@@ -53,7 +53,7 @@ const AXIS = {
   tickLine: false,
   tick: { fontSize: 11, fill: "var(--muted-foreground)" },
 } as const;
-const GRID = { strokeDasharray: "3 3", stroke: "var(--border)", vertical: false } as const;
+const GRID = { stroke: "var(--border)", vertical: false } as const;
 const TOOLTIP_STYLE = {
   contentStyle: {
     background: "var(--popover)",
@@ -66,7 +66,35 @@ const TOOLTIP_STYLE = {
   labelStyle: { fontWeight: 600, marginBottom: 4, color: "var(--popover-foreground)" },
   cursor: { fill: "var(--muted)", opacity: 0.6 },
 } as const;
-const LEGEND_STYLE = { wrapperStyle: { fontSize: 12, paddingTop: 8 }, iconType: "circle" } as const;
+const LEGEND_STYLE = {
+  wrapperStyle: { fontSize: 12, paddingTop: 8 },
+  iconType: "circle",
+  iconSize: 8,
+  // Text keeps the text colour; the dot carries the series colour.
+  formatter: (value: unknown) => (
+    <span style={{ color: "var(--muted-foreground)" }}>{String(value)}</span>
+  ),
+} as const;
+
+/** Slice value in the text colour, just outside the ring. */
+function sliceLabel(
+  props: { x?: number; y?: number; textAnchor?: string; value?: unknown },
+  format: (value: unknown) => string,
+) {
+  return (
+    <text
+      x={props.x}
+      y={props.y}
+      textAnchor={props.textAnchor as "start" | "middle" | "end"}
+      dominantBaseline="central"
+      fontSize={12}
+      fontWeight={500}
+      fill="var(--foreground)"
+    >
+      {format(props.value)}
+    </text>
+  );
+}
 
 type Row = Record<string, unknown>;
 
@@ -182,9 +210,7 @@ export function WidgetView({
         <div className="font-display text-4xl font-semibold tracking-tight tabular-nums text-foreground">
           {fmt(value)}
         </div>
-        <p className="mt-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {metricKey ?? "value"}
-        </p>
+        <p className="mt-1 text-xs text-muted-foreground">{metricKey ?? "value"}</p>
         <Footnotes result={result!} />
       </div>
     );
@@ -193,6 +219,7 @@ export function WidgetView({
   if (type === "table") {
     const columns = viz?.columns?.length ? viz.columns : columnsOf(result!);
     const measures = new Set(viz?.measures ?? []);
+    const numeric = new Set([...measures, ...numericKeys(rows)]);
     const page = result?.page ?? 1;
     const pages = result?.pages ?? 1;
     return (
@@ -201,7 +228,10 @@ export function WidgetView({
           <TableHeader>
             <TableRow>
               {columns.map((column) => (
-                <TableHead key={column} className="whitespace-nowrap">
+                <TableHead
+                  key={column}
+                  className={`whitespace-nowrap ${numeric.has(column) ? "text-right" : ""}`}
+                >
                   {column}
                 </TableHead>
               ))}
@@ -217,7 +247,7 @@ export function WidgetView({
                     <TableCell
                       key={column}
                       className={
-                        measures.has(column)
+                        numeric.has(column)
                           ? "max-w-[16rem] truncate py-2 text-right text-sm tabular-nums"
                           : "max-w-[16rem] truncate py-2 text-sm"
                       }
@@ -328,7 +358,7 @@ export function WidgetView({
               stroke="var(--card)"
               strokeWidth={2}
               {...(type === "doughnut" ? { innerRadius: "52%" } : {})}
-              label={data.length <= 6}
+              label={data.length <= 6 ? (props) => sliceLabel(props, (v) => String(fmt(v))) : false}
               labelLine={false}
             >
               {data.map((_, index) => (

@@ -209,7 +209,7 @@ function GrantForm({ maxHours, hasActive }: { maxHours: number; hasActive: boole
           <Label htmlFor="support-access-duration">Allow support for</Label>
           <select
             id="support-access-duration"
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
+            className="border-input bg-card w-full rounded-md border px-3 py-2 text-sm"
             value={hours}
             onChange={(event) => setHours(Number(event.target.value))}
           >

@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import * as dashboardsApi from "@/features/dashboards/api";
 
-const selectClass = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
+const selectClass = "h-9 w-full rounded-md border border-input bg-card px-2 text-sm";
 
 /**
  * Dashboard sharing (vizbuilder): visibility (whole workspace or restricted)

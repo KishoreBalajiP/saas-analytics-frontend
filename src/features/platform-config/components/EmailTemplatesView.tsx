@@ -35,7 +35,7 @@ import type {
 import { useAdminSession } from "@/lib/auth/session";
 import { Permissions, hasPermission } from "@/lib/permissions";
 
-const selectClass = "border-input bg-background w-full rounded-md border px-3 py-2 text-sm";
+const selectClass = "border-input bg-card w-full rounded-md border px-3 py-2 text-sm";
 const LOCALES: { value: EmailLocale; label: string }[] = [
   { value: "en", label: "English" },
   { value: "es", label: "Spanish" },

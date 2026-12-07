@@ -36,7 +36,7 @@ import type { AccessLog, AuditLog, AuditSeverity, PaginationMeta } from "@/lib/a
 import { Permissions, hasPermission } from "@/lib/permissions";
 import { useAdminSession } from "@/lib/auth/session";
 
-const SELECT_CLASS = "border-input bg-background h-9 rounded-md border px-3 py-1 text-sm";
+const SELECT_CLASS = "border-input bg-card h-9 rounded-md border px-3 py-1 text-sm";
 
 function formatDate(value?: string | null) {
   return value ? new Date(value).toLocaleString() : "—";
@@ -391,6 +391,7 @@ export function AuditLogList({ tenantId: fixedTenantId }: { tenantId?: string } 
             <>
               <Button
                 type="button"
+                variant="outline"
                 onClick={() => exportMutation.mutate("json")}
                 disabled={exportMutation.isPending}
               >
@@ -398,7 +399,7 @@ export function AuditLogList({ tenantId: fixedTenantId }: { tenantId?: string } 
               </Button>
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 onClick={() => exportMutation.mutate("csv")}
                 disabled={exportMutation.isPending}
               >

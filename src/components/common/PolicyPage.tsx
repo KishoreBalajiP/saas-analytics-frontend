@@ -27,9 +27,7 @@ export function PolicyPage({
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-14 lg:px-8 lg:py-20">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-          Analivo information
-        </p>
+        <p className="text-sm font-semibold text-primary">Analivo information</p>
         <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
         <p className="mt-5 text-lg leading-8 text-muted-foreground">{summary}</p>
         <div className="mt-10 space-y-8">

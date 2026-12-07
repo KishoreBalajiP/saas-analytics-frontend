@@ -387,34 +387,32 @@ function SubscriptionRow({
       <CardContent className="space-y-3">
         <div className="text-muted-foreground grid grid-cols-2 gap-x-4 text-sm md:grid-cols-4">
           <div>
-            <div className="text-xs uppercase tracking-wide">Plan</div>
+            <div className="text-xs">Plan</div>
             <div className="font-medium">{sub.planId}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide">Period</div>
+            <div className="text-xs">Period</div>
             <div className="font-medium">
               {date(sub.currentPeriodStart)} – {date(sub.currentPeriodEnd)}
             </div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide">Trial ends</div>
+            <div className="text-xs">Trial ends</div>
             <div className="font-medium">{date(sub.trialEndsAt)}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide">Grace</div>
+            <div className="text-xs">Grace</div>
             <div className="font-medium">{date(sub.graceEndsAt)}</div>
           </div>
         </div>
         {(sub.paymentProvider || sub.paymentReference) && (
           <div className="grid grid-cols-2 gap-x-4 rounded-md border p-2 text-sm md:grid-cols-3">
             <div>
-              <div className="text-muted-foreground text-xs uppercase tracking-wide">Provider</div>
+              <div className="text-muted-foreground text-xs">Provider</div>
               <div className="font-medium">{sub.paymentProvider ?? "—"}</div>
             </div>
             <div className="col-span-2">
-              <div className="text-muted-foreground text-xs uppercase tracking-wide">
-                Provider reference
-              </div>
+              <div className="text-muted-foreground text-xs">Provider reference</div>
               <div className="font-mono text-xs">{sub.paymentReference ?? "—"}</div>
             </div>
           </div>
@@ -606,7 +604,7 @@ function SetStateButton({
           <Label htmlFor="set-state">New state</Label>
           <select
             id="set-state"
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
+            className="border-input bg-card w-full rounded-md border px-3 py-2 text-sm"
             value={state}
             onChange={(e) => setState(e.target.value as AdminSubscription["state"])}
           >
@@ -816,7 +814,7 @@ export function AdminCreateOverrideView({ tenantId }: { tenantId: string }) {
           <Label htmlFor="kind">Kind</Label>
           <select
             id="kind"
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
+            className="border-input bg-card w-full rounded-md border px-3 py-2 text-sm"
             value={kind}
             onChange={(e) => setKind(e.target.value as "feature" | "limit")}
           >

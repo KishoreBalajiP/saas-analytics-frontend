@@ -238,7 +238,7 @@ function OnboardingContent() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             Workspace setup
           </p>
@@ -282,7 +282,7 @@ function OnboardingContent() {
                       setPreview(null);
                       setUpload(null);
                     }}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
                   >
                     {fileConnectors.map((connector) => (
                       <option key={connector._id} value={connector._id}>
@@ -307,7 +307,7 @@ function OnboardingContent() {
                       id="connector-type"
                       value={connectorType}
                       onChange={(event) => setConnectorType(event.target.value as "csv" | "xlsx")}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
                     >
                       <option value="csv">CSV</option>
                       <option value="xlsx">Excel (.xlsx)</option>

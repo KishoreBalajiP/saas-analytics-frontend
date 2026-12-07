@@ -399,9 +399,7 @@ function RoleEditor({
           }}
         >
           <fieldset className="space-y-2">
-            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Roles
-            </legend>
+            <legend className="mb-1 text-xs font-semibold text-muted-foreground">Roles</legend>
             {roles.map((role) => (
               <label key={role.id} className="flex items-start gap-2 text-sm">
                 <input
@@ -501,7 +499,7 @@ function InviteForm({ roles, onClose }: { roles: WorkspaceRole[]; onClose: () =>
           <Label className="space-y-1">
             <span>Role</span>
             <select
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
               value={roleName}
               onChange={(event) => setRoleName(event.target.value)}
             >
@@ -640,7 +638,7 @@ function InvitationsPanel() {
           <span className="text-sm">Show</span>
           <select
             aria-label="Invitation status"
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-card px-3 text-sm"
             value={status}
             onChange={(event) => {
               setPage(1);

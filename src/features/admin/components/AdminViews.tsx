@@ -92,13 +92,13 @@ export function AdminOverview() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {countCards.map((card, index) => (
           <Card key={card.label}>
-            <CardHeader className="pb-1">
-              <CardTitle className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <CardHeader className="p-5 pb-1">
+              <CardTitle className="flex items-center gap-2 text-sm font-medium tracking-normal text-muted-foreground">
                 <span className={`h-2 w-2 rounded-full ${card.dot}`} aria-hidden="true" />
                 {card.label}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-5 pt-0">
               <p className="text-2xl font-semibold tabular-nums tracking-tight">
                 {card.value.toLocaleString()}
               </p>
@@ -131,7 +131,7 @@ export function AdminOverview() {
                       {t.name.slice(0, 2)}
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate font-medium">{t.name}</div>
+                      <div className="truncate text-sm font-medium">{t.name}</div>
                       <div className="truncate text-xs text-muted-foreground">/{t.slug}</div>
                     </div>
                   </div>

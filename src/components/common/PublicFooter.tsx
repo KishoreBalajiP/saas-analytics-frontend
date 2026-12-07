@@ -12,18 +12,19 @@ const policyLinks = [
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border bg-card/70">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
+    <footer className="border-t border-border bg-card px-5 lg:px-8">
+      <div className="mx-auto grid max-w-6xl gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <Brand />
           <p className="max-w-sm text-sm leading-6 text-muted-foreground">
-            A focused analytics workspace for turning business data into decisions.
+            Dashboards, reports and alerts from the data you already have.
           </p>
         </div>
         <FooterGroup title="Product">
-          <a href="/#features">Features</a>
+          <a href="/#features">How it works</a>
+          <a href="/#dashboards">Dashboards</a>
           <a href="/#data-sources">Supported data sources</a>
-          <a href="/#security">Security</a>
+          <AppLink to="/security">Security</AppLink>
         </FooterGroup>
         <FooterGroup title="Account">
           <AppLink to="/login">Sign in</AppLink>
@@ -38,7 +39,7 @@ export function PublicFooter() {
           ))}
         </FooterGroup>
       </div>
-      <div className="mx-auto max-w-7xl border-t border-border px-5 py-5 text-xs text-muted-foreground lg:px-8">
+      <div className="mx-auto max-w-6xl border-t border-border py-5 text-xs text-muted-foreground">
         © {new Date().getFullYear()} Analivo. All rights reserved.
       </div>
     </footer>

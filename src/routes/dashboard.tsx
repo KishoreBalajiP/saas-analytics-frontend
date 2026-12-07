@@ -1,19 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Activity,
-  BarChart3,
-  Check,
-  ChevronRight,
-  Database,
-  FileText,
-  RefreshCw,
-  ShieldAlert,
-  Sparkles,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { Activity, Check, Database, RefreshCw, Sparkles } from "lucide-react";
 
 import { TenantPortal } from "@/components/layout/TenantPortal";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,24 +33,6 @@ export function DashboardPage() {
     </TenantPortal>
   );
 }
-
-const QUICK_LINKS = [
-  { to: "/datasets", label: "Datasets", icon: Database, desc: "Connect and manage data sources" },
-  { to: "/analytics", label: "Analytics", icon: BarChart3, desc: "Query and explore your data" },
-  {
-    to: "/dashboards",
-    label: "Dashboards",
-    icon: Activity,
-    desc: "Open and manage saved visualizations",
-  },
-  { to: "/reports", label: "Reports", icon: FileText, desc: "Schedule and export reports" },
-  {
-    to: "/alerts",
-    label: "Alerts",
-    icon: ShieldAlert,
-    desc: "Monitor conditions and get notified",
-  },
-];
 
 function DashboardContent() {
   const { me, tenantSlug } = useTenantSession();
@@ -110,7 +84,7 @@ function DashboardContent() {
     <>
       <PageHeader
         title={`Welcome, ${me?.profile?.name ?? me?.email ?? "user"}`}
-        description={`Tenant: ${tenantSlug ?? me?.tenantId ?? "—"}`}
+        description={`Workspace: ${tenantSlug ?? me?.tenantId ?? "—"}`}
         actions={
           <>
             <Button asChild variant="outline" size="sm">
@@ -165,7 +139,48 @@ function DashboardContent() {
         ))}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="min-w-0 space-y-6">
+          <RecentList
+            title="Dashboards"
+            to="/dashboards"
+            loading={dashboardsQuery.isLoading}
+            unavailable={dashboardsQuery.isError}
+            empty="Dashboards you create will appear here."
+            items={(dashboardsQuery.data?.data ?? []).slice(0, 5).map((dashboard) => ({
+              id: dashboard._id,
+              to: `/dashboards/${dashboard._id}`,
+              name: dashboard.name,
+              detail: dashboard.updatedAt ? `Updated ${shortDate(dashboard.updatedAt)}` : "",
+              badge: (
+                <Badge
+                  variant={dashboard.status === "published" ? "success" : "secondary"}
+                  className="capitalize"
+                >
+                  {dashboard.status}
+                </Badge>
+              ),
+            }))}
+          />
+          <RecentList
+            title="Data sources"
+            to="/datasets"
+            loading={connectorsQuery.isLoading}
+            unavailable={connectorsQuery.isError}
+            empty="Files and sources you connect will appear here."
+            items={connectors.slice(0, 5).map((connector) => ({
+              id: connector._id,
+              to: `/datasets/${connector._id}`,
+              name: connector.name,
+              detail: connector.lastSyncedAt
+                ? `Synced ${shortDate(connector.lastSyncedAt)}`
+                : "Not synced yet",
+              badge: (
+                <Badge variant="outline">{TYPE_LABELS[connector.type] ?? connector.type}</Badge>
+              ),
+            }))}
+          />
+        </div>
         {isLoading ? (
           <Skeleton className="h-56 w-full rounded-xl" />
         ) : (
@@ -227,41 +242,79 @@ function DashboardContent() {
             </CardContent>
           </Card>
         )}
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Quick access</CardTitle>
-          </CardHeader>
-          <CardContent className="p-2 pt-0">
-            <ul className="divide-y divide-border">
-              {QUICK_LINKS.map((link) => (
-                <li key={link.to}>
-                  <AppLink
-                    to={link.to}
-                    className="group flex items-center gap-3 rounded-md px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <link.icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-foreground">
-                        {link.label}
-                      </span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {link.desc}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </AppLink>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
       </div>
     </>
+  );
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  csv: "CSV",
+  xlsx: "XLSX",
+  mongodb: "MongoDB",
+  webhook: "Webhook",
+};
+
+function shortDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+/** The first few records of a list already loaded for the summary. */
+function RecentList({
+  title,
+  to,
+  items,
+  empty,
+  loading,
+  unavailable,
+}: {
+  title: string;
+  to: string;
+  items: { id: string; to: string; name: string; detail: string; badge: ReactNode }[];
+  empty: string;
+  loading: boolean;
+  unavailable: boolean;
+}) {
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+        <h2 className="text-[15px] font-semibold">{title}</h2>
+        <AppLink
+          to={to}
+          className="text-sm font-medium text-primary hover:underline"
+          aria-label={`View all ${title.toLowerCase()}`}
+        >
+          View all
+        </AppLink>
+      </div>
+      {loading ? (
+        <div className="space-y-3 p-5">
+          <Skeleton className="h-5 w-full" />
+          <Skeleton className="h-5 w-full" />
+          <Skeleton className="h-5 w-full" />
+        </div>
+      ) : items.length ? (
+        <ul className="divide-y divide-border">
+          {items.map((item) => (
+            <li key={item.id}>
+              <AppLink
+                to={item.to}
+                className="flex items-center gap-4 px-5 py-3 text-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
+                <span className="hidden text-muted-foreground sm:inline">{item.detail}</span>
+                <span className="flex w-24 justify-end">{item.badge}</span>
+              </AppLink>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="px-5 py-8 text-sm text-muted-foreground">
+          {unavailable ? "This list could not be loaded." : empty}
+        </p>
+      )}
+    </Card>
   );
 }

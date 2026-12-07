@@ -113,7 +113,7 @@ export function AlertsView() {
       ) : (
         <EmptyState
           title="No alerts yet"
-          description="Create a threshold rule over a tenant dataset."
+          description="Set a threshold on a dataset and get notified when it is crossed."
           action={
             canCreate ? (
               <Button onClick={() => setCreateOpen(true)}>Create alert</Button>
@@ -419,7 +419,7 @@ function AlertSummary({ alert }: { alert: AlertRule }) {
   );
 }
 
-const selectClass = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm";
+const selectClass = "h-9 w-full rounded-md border border-input bg-card px-3 text-sm";
 
 export function AlertForm({ alert, onClose }: { alert?: AlertRule; onClose: () => void }) {
   const client = useQueryClient();

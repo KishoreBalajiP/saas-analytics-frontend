@@ -40,7 +40,7 @@ import type {
 } from "@/lib/api/types";
 
 const WIDGET_TYPES: WidgetType[] = ALL_WIDGET_TYPES;
-const selectClass = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
+const selectClass = "h-9 w-full rounded-md border border-input bg-card px-2 text-sm";
 
 function FieldErrors({ messages }: { messages: string[] }) {
   if (!messages.length) return null;
@@ -221,9 +221,7 @@ export function WidgetBuilder({
           </div>
 
           <fieldset className="space-y-2 border-t border-border pt-4">
-            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Metrics
-            </legend>
+            <legend className="mb-1 text-xs font-semibold text-muted-foreground">Metrics</legend>
             {state.metrics.map((m, i) =>
               m.ref ? (
                 <div key={i} className="flex items-center justify-between gap-2 text-sm">
@@ -315,9 +313,7 @@ export function WidgetBuilder({
           </fieldset>
 
           <fieldset className="space-y-2 border-t border-border pt-4">
-            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Group by
-            </legend>
+            <legend className="mb-1 text-xs font-semibold text-muted-foreground">Group by</legend>
             {state.groupBy.map((g, i) => (
               <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
                 <Input
@@ -370,9 +366,7 @@ export function WidgetBuilder({
           </fieldset>
 
           <fieldset className="space-y-2 border-t border-border pt-4">
-            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Filters
-            </legend>
+            <legend className="mb-1 text-xs font-semibold text-muted-foreground">Filters</legend>
             {state.filters.map((f, i) => (
               <div key={i} className="grid grid-cols-[1fr_auto_1fr_auto] gap-2">
                 <Input
@@ -442,9 +436,7 @@ export function WidgetBuilder({
           </fieldset>
 
           <fieldset className="space-y-2 border-t border-border pt-4">
-            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Date range
-            </legend>
+            <legend className="mb-1 text-xs font-semibold text-muted-foreground">Date range</legend>
             <DateRangeFields
               idPrefix="builder"
               value={state.dateRange}
@@ -455,9 +447,7 @@ export function WidgetBuilder({
           </fieldset>
 
           <fieldset className="grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
-            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Display
-            </legend>
+            <legend className="mb-1 text-xs font-semibold text-muted-foreground">Display</legend>
             {["bar", "line", "area", "pie", "doughnut", "scatter"].includes(state.type) ? (
               <div className="space-y-1">
                 <Label htmlFor="builder-x">Category / time axis</Label>

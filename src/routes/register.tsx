@@ -326,7 +326,7 @@ export function RegistrationPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((open) => !open)}
-                  className="h-10 w-10 shrink-0 rounded-xl border border-border p-0 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-0"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-0"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -354,11 +354,7 @@ export function RegistrationPage() {
               </Label>
             </div>
             <InlineFieldErrors error={mutation.error} />
-            <Button
-              type="submit"
-              className="w-full rounded-xl py-3 text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-0"
-              disabled={mutation.isPending}
-            >
+            <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
               {mutation.isPending ? "Creating workspace…" : "Create workspace"}
             </Button>
             <div className="flex items-center justify-between text-sm text-muted-foreground">

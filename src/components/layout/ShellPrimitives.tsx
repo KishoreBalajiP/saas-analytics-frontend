@@ -49,8 +49,8 @@ export function SidebarNav({
       {groups
         .filter((group) => group.items.length > 0)
         .map((group) => (
-          <div key={group.label} className="mb-5 last:mb-0">
-            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-foreground/45">
+          <div key={group.label} className="mb-4 last:mb-0">
+            <p className="mb-1 px-3 text-xs font-medium text-sidebar-foreground/55">
               {group.label}
             </p>
             <ul className="space-y-0.5">
@@ -64,18 +64,12 @@ export function SidebarNav({
                       title={item.description}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group relative flex h-9 min-w-0 items-center gap-3 rounded-md px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                        "group relative flex h-8 min-w-0 items-center gap-3 rounded-md px-3 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                         active
                           ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
                           : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
                       )}
                     >
-                      {active ? (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-sidebar-primary"
-                        />
-                      ) : null}
                       <item.icon
                         className={cn(
                           "h-4 w-4 shrink-0",

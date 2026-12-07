@@ -180,7 +180,7 @@ export function DashboardDetailView({ dashboardId }: { dashboardId: string }) {
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-semibold tracking-tight">{dashboard.name}</h2>
+          <h1 className="text-2xl font-semibold tracking-tight">{dashboard.name}</h1>
           {dashboard.description && (
             <p className="mt-1 text-sm text-muted-foreground">{dashboard.description}</p>
           )}
@@ -273,18 +273,15 @@ export function DashboardDetailView({ dashboardId }: { dashboardId: string }) {
                 key={widget._id}
                 className={`min-w-0 overflow-hidden ${columnSpanClass(widget.position)}`}
               >
-                <CardHeader className="border-b border-border px-5 py-3">
+                <CardHeader className="px-5 pb-0 pt-4">
                   <CardTitle className="flex items-center justify-between gap-2 text-sm font-semibold">
                     <span className="truncate">{widget.name}</span>
                     <span className="flex shrink-0 items-center gap-1.5">
                       <BrokenBadge entity={widget} />
-                      <Badge variant="secondary" className="capitalize">
-                        {widget.type}
-                      </Badge>
                     </span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-5">
+                <CardContent className="px-5 pb-5 pt-3">
                   {isBroken(widget) ? (
                     <BrokenDependencyState entity={widget} resource="widget" />
                   ) : execution?.error ? (

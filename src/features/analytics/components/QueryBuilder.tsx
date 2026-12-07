@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import type {
   AnalyticsQueryParams,
@@ -259,9 +258,7 @@ export function QueryBuilder({
       </datalist>
       {/* Connector selection */}
       <fieldset className="space-y-2 border-t border-border pt-5 first:border-t-0 first:pt-0">
-        <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Dataset / Connectors
-        </Label>
+        <Label className="text-xs font-semibold text-muted-foreground">Dataset / Connectors</Label>
         {connectors.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             No datasets yet. Upload a file or connect a source in Datasets first.
@@ -301,14 +298,10 @@ export function QueryBuilder({
         )}
       </fieldset>
 
-      <Separator />
-
       {/* Metrics */}
       <fieldset className="space-y-3 border-t border-border pt-5 first:border-t-0 first:pt-0">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Metrics
-          </Label>
+          <Label className="text-xs font-semibold text-muted-foreground">Metrics</Label>
           <Button variant="ghost" size="sm" onClick={addMetric}>
             <Plus className="mr-1 h-3.5 w-3.5" /> Add
           </Button>
@@ -381,14 +374,10 @@ export function QueryBuilder({
         ))}
       </fieldset>
 
-      <Separator />
-
       {/* Group By */}
       <fieldset className="space-y-3 border-t border-border pt-5 first:border-t-0 first:pt-0">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Group By
-          </Label>
+          <Label className="text-xs font-semibold text-muted-foreground">Group By</Label>
           <Button variant="ghost" size="sm" onClick={addGroupBy}>
             <Plus className="mr-1 h-3.5 w-3.5" /> Add
           </Button>
@@ -404,7 +393,7 @@ export function QueryBuilder({
               list={fieldListId}
             />
             <select
-              className="h-9 w-32 rounded-md border border-input bg-background px-2 text-sm"
+              className="h-9 w-32 rounded-md border border-input bg-card px-2 text-sm"
               aria-label="Group by date bucket"
               value={group.bucket}
               onChange={(e) => updateGroupBy(index, { bucket: e.target.value as DateBucket | "" })}
@@ -428,14 +417,10 @@ export function QueryBuilder({
         ))}
       </fieldset>
 
-      <Separator />
-
       {/* Filters */}
       <fieldset className="space-y-3 border-t border-border pt-5 first:border-t-0 first:pt-0">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Filters
-          </Label>
+          <Label className="text-xs font-semibold text-muted-foreground">Filters</Label>
           <div className="flex items-center gap-3">
             {filters.length > 1 && (
               <Select value={filtersOp} onValueChange={(v) => setFiltersOp(v as "and" | "or")}>
@@ -503,13 +488,9 @@ export function QueryBuilder({
         ))}
       </fieldset>
 
-      <Separator />
-
       {/* Date Range */}
       <fieldset className="space-y-2 border-t border-border pt-5 first:border-t-0 first:pt-0">
-        <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Date Range
-        </Label>
+        <Label className="text-xs font-semibold text-muted-foreground">Date Range</Label>
         <DateRangeFields
           idPrefix="query"
           value={dateRange}
@@ -518,8 +499,6 @@ export function QueryBuilder({
           fieldSuggestions={dateFieldNames}
         />
       </fieldset>
-
-      <Separator />
 
       {/* Advanced */}
       <div>
@@ -540,9 +519,7 @@ export function QueryBuilder({
             {/* Order By */}
             <fieldset className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Sort by
-                </Label>
+                <Label className="text-xs font-semibold text-muted-foreground">Sort by</Label>
                 <Button variant="ghost" size="sm" onClick={addOrderBy}>
                   <Plus className="mr-1 h-3.5 w-3.5" /> Add
                 </Button>
@@ -583,9 +560,7 @@ export function QueryBuilder({
 
             {/* Pagination */}
             <fieldset className="space-y-2">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Pagination
-              </Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Pagination</Label>
               <div className="flex items-center gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Page</Label>

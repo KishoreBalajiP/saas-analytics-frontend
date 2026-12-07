@@ -7,6 +7,27 @@ export interface Crumb {
   to?: string;
 }
 
+export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="mb-3">
+      <ol className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+        {crumbs.map((crumb, index) => (
+          <li key={`${crumb.label}-${index}`} className="flex items-center gap-1">
+            {crumb.to ? (
+              <AppLink to={crumb.to} className="hover:text-foreground hover:underline">
+                {crumb.label}
+              </AppLink>
+            ) : (
+              <span className="text-foreground">{crumb.label}</span>
+            )}
+            {index < crumbs.length - 1 ? <ChevronRight className="h-3 w-3" /> : null}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 export function PageHeader({
   title,
   description,
@@ -19,34 +40,15 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-6 border-b border-border pb-5 lg:mb-8">
-      {crumbs?.length ? (
-        <nav aria-label="Breadcrumb" className="mb-3">
-          <ol className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-            {crumbs.map((crumb, index) => (
-              <li key={`${crumb.label}-${index}`} className="flex items-center gap-1">
-                {crumb.to ? (
-                  <AppLink to={crumb.to} className="hover:text-foreground hover:underline">
-                    {crumb.label}
-                  </AppLink>
-                ) : (
-                  <span className="text-foreground">{crumb.label}</span>
-                )}
-                {index < crumbs.length - 1 ? <ChevronRight className="h-3 w-3" /> : null}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      ) : null}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-6">
+      {crumbs?.length ? <Breadcrumbs crumbs={crumbs} /> : null}
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.625rem]">
             {title}
           </h1>
           {description ? (
-            <p className="mt-1.5 max-w-3xl text-sm leading-6 text-muted-foreground">
-              {description}
-            </p>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">{description}</p>
           ) : null}
         </div>
         {actions ? (

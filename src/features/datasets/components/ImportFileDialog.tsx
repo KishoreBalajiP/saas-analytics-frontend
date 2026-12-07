@@ -237,7 +237,7 @@ export function ImportFileDialog({
                   <span>Separator</span>
                   <select
                     aria-label="Separator"
-                    className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+                    className="h-8 rounded-md border border-input bg-card px-2 text-sm"
                     value={options.delimiter ?? ","}
                     onChange={(e) => changeOptions({ delimiter: e.target.value })}
                   >
@@ -254,7 +254,7 @@ export function ImportFileDialog({
                   <span>Worksheet</span>
                   <select
                     aria-label="Worksheet"
-                    className="h-8 max-w-[12rem] rounded-md border border-input bg-background px-2 text-sm"
+                    className="h-8 max-w-[12rem] rounded-md border border-input bg-card px-2 text-sm"
                     value={options.sheet ?? String(preview?.meta?.["sheetName"] ?? sheets[0])}
                     onChange={(e) => changeOptions({ sheet: e.target.value })}
                   >

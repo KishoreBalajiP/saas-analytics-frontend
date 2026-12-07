@@ -17,7 +17,7 @@ interface DateRangeFieldsProps {
   timezone?: string | undefined;
 }
 
-const selectClass = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm";
+const selectClass = "h-9 w-full rounded-md border border-input bg-card px-3 text-sm";
 
 /**
  * Pick the date column and a relative preset (or custom dates). Relative

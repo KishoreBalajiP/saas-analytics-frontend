@@ -40,7 +40,7 @@ function AccessRequestPage() {
             <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <CheckCircle2 />
             </div>
-            <CardTitle>Request submitted</CardTitle>
+            <CardTitle className="text-2xl">Request submitted</CardTitle>
             <CardDescription>
               Your request is pending Platform Admin review. Access has not been granted and an
               invitation is not sent automatically.
@@ -81,7 +81,7 @@ function AccessRequestPage() {
     <PublicAuthLayout contentClassName="max-w-2xl">
       <Card className="w-full max-w-2xl">
         <CardHeader>
-          <CardTitle>Request workspace access</CardTitle>
+          <CardTitle className="text-2xl">Request workspace access</CardTitle>
           <CardDescription>
             Submit a request if you have not received an invitation. A Platform Admin reviews it
             before deciding whether to send an invitation; submitting this form does not grant

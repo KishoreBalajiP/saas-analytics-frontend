@@ -245,7 +245,7 @@ function AlertsPanel({
               <Label htmlFor="security-alert-severity">Severity</Label>
               <select
                 id="security-alert-severity"
-                className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                className="border-input bg-card rounded-md border px-3 py-2 text-sm"
                 value={severity}
                 onChange={(e) => {
                   setSeverity(e.target.value);

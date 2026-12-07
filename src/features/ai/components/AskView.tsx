@@ -185,9 +185,7 @@ export function AskView() {
 
       {!answer && !pending && !askMutation.isError ? (
         <div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Try a question
-          </p>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">Try a question</p>
           <div className="flex flex-wrap gap-2">
             {EXAMPLES.map((example) => (
               <button
@@ -266,7 +264,7 @@ export function AskView() {
                 </label>
                 <input
                   id="ai-follow-up"
-                  className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-9 flex-1 rounded-md border border-input bg-card px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   placeholder="Ask a follow-up, e.g. now split by city"
                   value={followUp}
                   onChange={(e) => setFollowUp(e.target.value)}

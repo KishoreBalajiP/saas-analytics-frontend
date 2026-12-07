@@ -44,7 +44,7 @@ import type {
 import { useAdminSession } from "@/lib/auth/session";
 import { Permissions, hasPermission } from "@/lib/permissions";
 
-const selectClass = "border-input bg-background w-full rounded-md border px-3 py-2 text-sm";
+const selectClass = "border-input bg-card w-full rounded-md border px-3 py-2 text-sm";
 const STRATEGIES: { value: Exclude<RolloutStrategy, "attribute">; label: string }[] = [
   { value: "all", label: "Every workspace" },
   { value: "tenantId", label: "Allow-listed workspaces" },

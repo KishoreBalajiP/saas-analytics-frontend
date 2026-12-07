@@ -74,7 +74,7 @@ export function EmbedSettingsCard() {
           <Label>
             Default theme
             <select
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
               value={theme}
               disabled={!canUpdate}
               onChange={(event) => setTheme(event.target.value as EmbedTheme)}
@@ -126,7 +126,7 @@ export function ShareLinkCard() {
         <Label>
           Dashboard
           <select
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
             value={dashboardId}
             onChange={(event) => setDashboardId(event.target.value)}
           >

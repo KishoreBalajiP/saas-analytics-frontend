@@ -51,6 +51,7 @@ import {
   Avatar,
   MobileScrim,
   ShellLoading,
+  isActivePath,
   SidebarNav,
   type ShellNavGroup,
 } from "./ShellPrimitives";
@@ -236,6 +237,10 @@ export function TenantShell({ children }: { children: ReactNode }) {
 
   const unreadCount = unread.data?.count ?? 0;
   const workspace = tenantSlug ?? me?.tenantId ?? "—";
+  const section =
+    NAV_GROUPS.flatMap((group) => group.items)
+      .filter((item) => isActivePath(pathname, item.to))
+      .sort((a, b) => b.to.length - a.to.length)[0]?.label ?? "Workspace";
   const groups: ShellNavGroup[] = NAV_GROUPS.map((group) => ({
     ...group,
     items: group.items.map((item) =>
@@ -261,7 +266,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-5">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-5">
           <Brand compact tone="inverse" />
           <Button
             variant="ghost"
@@ -282,9 +287,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
               {workspace.slice(0, 2)}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] uppercase tracking-wider text-sidebar-foreground/50">
-                Workspace
-              </p>
+              <p className="text-xs text-sidebar-foreground/60">Workspace</p>
               <p className="truncate text-sm font-medium text-sidebar-accent-foreground">
                 {workspace}
               </p>
@@ -311,7 +314,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur lg:px-8">
+        <header className="z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur lg:px-8">
           <Button
             variant="ghost"
             size="icon"
@@ -322,11 +325,13 @@ export function TenantShell({ children }: { children: ReactNode }) {
             <Menu className="h-4 w-4" />
           </Button>
           <div className="flex min-w-0 items-center gap-2 text-sm">
-            <span className="hidden text-muted-foreground sm:inline">Tenant portal</span>
+            <span className="hidden max-w-[16rem] truncate text-muted-foreground sm:inline">
+              {workspace}
+            </span>
             <span className="hidden text-muted-foreground/50 sm:inline" aria-hidden="true">
               /
             </span>
-            <span className="truncate font-medium text-foreground">{workspace}</span>
+            <span className="truncate font-medium text-foreground">{section}</span>
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <Button variant="ghost" size="icon" asChild aria-label="Notifications">

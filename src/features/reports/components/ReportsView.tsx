@@ -758,7 +758,7 @@ export function ReportForm({ report, onClose }: { report?: Report; onClose: () =
                 />
               </Label>
               <fieldset className="space-y-2 sm:col-span-2">
-                <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <legend className="mb-1 text-xs font-semibold text-muted-foreground">
                   Date range (optional)
                 </legend>
                 <p className="text-xs text-muted-foreground">

@@ -81,7 +81,7 @@ describe("DashboardPage provider composition", () => {
     expect(
       await screen.findByRole("heading", { name: "Welcome, user@example.test" }),
     ).toBeVisible();
-    expect(screen.getByText("Tenant: tenant-a")).toBeVisible();
+    expect(screen.getByText("Workspace: tenant-a")).toBeVisible();
     expect(await screen.findByText("Finish your workspace setup")).toBeVisible();
   });
 

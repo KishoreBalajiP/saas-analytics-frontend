@@ -131,7 +131,7 @@ export function TenantLoginPage() {
   };
 
   return (
-    <Card className="w-full border-border/80 shadow-lifted">
+    <Card className="w-full border-0 bg-transparent shadow-none">
       <CardHeader className="space-y-3">
         <CardTitle className="text-2xl">Welcome back</CardTitle>
         <CardDescription>Sign in to continue to your Analivo workspace.</CardDescription>
@@ -167,11 +167,11 @@ export function TenantLoginPage() {
               </button>
             ) : null}
             <p className="text-xs text-muted-foreground">
-              Sent as the tenant header on sign-in only. If you don't know your slug,{" "}
+              The short name in your workspace address. Don't have one?{" "}
               <a href="/register" className="font-medium text-primary hover:underline">
-                create a workspace
+                Create a workspace
               </a>{" "}
-              or contact your administrator.
+              or ask your administrator.
             </p>
           </div>
           <div className="space-y-2">
@@ -251,11 +251,7 @@ export function TenantLoginPage() {
             </div>
           ) : null}
           <InlineFieldErrors error={login.error} />
-          <Button
-            type="submit"
-            className="w-full rounded-xl py-3 text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-0"
-            disabled={login.isPending}
-          >
+          <Button type="submit" size="lg" className="w-full" disabled={login.isPending}>
             {login.isPending ? "Signing in…" : mfaRequired ? "Verify and sign in" : "Sign in"}
           </Button>
           <div className="text-center text-sm">

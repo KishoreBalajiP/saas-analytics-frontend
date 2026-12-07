@@ -268,7 +268,7 @@ function DashboardFormDialog({
       <label className="space-y-1 text-sm">
         <span className="font-medium">Name</span>
         <input
-          className="h-9 w-full rounded-md border border-input bg-background px-3"
+          className="h-9 w-full rounded-md border border-input bg-card px-3"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
@@ -276,7 +276,7 @@ function DashboardFormDialog({
       <label className="space-y-1 text-sm">
         <span className="font-medium">Description</span>
         <textarea
-          className="min-h-20 w-full rounded-md border border-input bg-background px-3 py-2"
+          className="min-h-20 w-full rounded-md border border-input bg-card px-3 py-2"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />

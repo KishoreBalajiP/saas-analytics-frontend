@@ -412,9 +412,7 @@ function ApiKeyForm({ onClose }: { onClose: () => void }) {
             />
           </Label>
           <fieldset className="space-y-2">
-            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Scopes
-            </legend>
+            <legend className="mb-1 text-xs font-semibold text-muted-foreground">Scopes</legend>
             {API_KEY_SCOPES.map((scope) => (
               <label key={scope} className="flex items-center gap-2 text-sm">
                 <input

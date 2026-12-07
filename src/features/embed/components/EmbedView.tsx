@@ -308,7 +308,7 @@ function EmbedTokenForm({ onClose }: { onClose: () => void }) {
           <Label>
             Dashboard
             <select
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
               value={dashboardId}
               onChange={(event) => setDashboardId(event.target.value)}
             >

@@ -134,7 +134,7 @@ export function DatasetAccessPanel({ connectorId }: { connectorId: string }) {
               <Label htmlFor="rule-op">Match</Label>
               <select
                 id="rule-op"
-                className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+                className="h-9 rounded-md border border-input bg-card px-2 text-sm"
                 value={op}
                 onChange={(e) => setOp(e.target.value === "in" ? "in" : "eq")}
               >

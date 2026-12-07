@@ -105,7 +105,7 @@ function TransferOwnershipCard() {
             <Label className="space-y-1">
               <span>New owner</span>
               <select
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
                 value={userId}
                 onChange={(event) => setUserId(event.target.value)}
               >

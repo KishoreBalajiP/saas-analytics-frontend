@@ -297,7 +297,7 @@ function LayoutPanel({
               </button>
               <select
                 aria-label={`Width of ${widget.name}`}
-                className="h-8 rounded-md border border-input bg-background px-1 text-xs"
+                className="h-8 rounded-md border border-input bg-card px-1 text-xs"
                 value={
                   WIDTH_OPTIONS.some((o) => o.value === widget.position?.w)
                     ? widget.position?.w
