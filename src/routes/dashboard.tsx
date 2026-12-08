@@ -84,7 +84,7 @@ function DashboardContent() {
     <>
       <PageHeader
         title={`Welcome, ${me?.profile?.name ?? me?.email ?? "user"}`}
-        description={`Workspace: ${tenantSlug ?? me?.tenantId ?? "—"}`}
+        description={`What is happening in ${me?.tenant?.name ?? tenantSlug ?? "your workspace"}.`}
         actions={
           <>
             <Button asChild variant="outline" size="sm">

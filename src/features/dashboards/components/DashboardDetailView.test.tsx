@@ -21,7 +21,8 @@ vi.mock("@/lib/auth/session", () => ({
   useTenantSession: vi.fn(),
 }));
 
-vi.mock("@tanstack/react-query", () => ({
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
   useQuery: vi.fn(),
   useMutation: vi.fn(),
   useQueryClient: vi.fn(() => ({ invalidateQueries: vi.fn() })),
@@ -135,7 +136,8 @@ describe("DashboardDetailView", () => {
 
     render(<DashboardDetailView dashboardId="dash_123" />);
     expect(screen.getByRole("heading", { name: "Sales Dashboard" })).toBeInTheDocument();
-    expect(screen.getByText("Revenue")).toBeInTheDocument();
+    // The widget title, and the KPI label read from its "revenue" column.
+    expect(screen.getAllByText("Revenue")).toHaveLength(2);
   });
 
   it("lists the field errors of a widget whose query the API rejected", () => {

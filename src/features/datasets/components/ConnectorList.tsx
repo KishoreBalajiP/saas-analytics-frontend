@@ -10,6 +10,9 @@ import {
   Webhook,
 } from "lucide-react";
 import { useState } from "react";
+
+import { useDebounced } from "@/hooks/use-debounced";
+import { datasetListQuery } from "@/features/datasets/queries";
 import { toast } from "sonner";
 
 import { AppLink } from "@/components/common/AppLink";
@@ -84,15 +87,9 @@ export function ConnectorList() {
   const canCreate = hasPermission(permissions, Permissions.CONNECTORS_CREATE);
   const canDelete = hasPermission(permissions, Permissions.CONNECTORS_DELETE);
 
+  const deferredSearch = useDebounced(search.trim(), 250);
   const query = useQuery({
-    queryKey: ["connectors", "list", { page, search, type: typeFilter }],
-    queryFn: () =>
-      connectorsApi.list({
-        page,
-        limit: 25,
-        ...(search ? { search } : {}),
-        ...(typeFilter ? { type: typeFilter } : {}),
-      }),
+    ...datasetListQuery({ page, search: deferredSearch, type: typeFilter }),
     enabled: canView,
   });
 
@@ -234,6 +231,19 @@ export function ConnectorList() {
     <ImportFileDialog open={importOpen} onOpenChange={setImportOpen} />
   ) : null;
 
+  // Rendered in the same position for the empty and the filled list, so an open
+  // dialog keeps its result when the first dataset appears behind it.
+  const createDialog = (
+    <CreateConnectorDialog
+      open={createOpen}
+      onOpenChange={setCreateOpen}
+      onCreated={() => {
+        queryClient.invalidateQueries({ queryKey: ["connectors"] });
+        setCreateOpen(false);
+      }}
+    />
+  );
+
   const filtering = Boolean(search.trim() || typeFilter);
   if (!rows.length && !filtering) {
     return (
@@ -255,99 +265,86 @@ export function ConnectorList() {
           }
         />
         {importDialog}
-        <CreateConnectorDialog
-          open={createOpen}
-          onOpenChange={setCreateOpen}
-          onCreated={() => {
-            queryClient.invalidateQueries({ queryKey: ["connectors"] });
-            setCreateOpen(false);
-          }}
-        />
+        {createDialog}
       </>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={search}
+    <>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setPage(1);
+                setSearch(event.target.value);
+              }}
+              placeholder="Search datasets…"
+              className="h-9 w-64 rounded-md border border-input bg-card pl-8 pr-3 text-sm shadow-card placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              aria-label="Search datasets"
+            />
+          </div>
+          <select
+            value={typeFilter}
             onChange={(event) => {
               setPage(1);
-              setSearch(event.target.value);
+              setTypeFilter(event.target.value);
             }}
-            placeholder="Search datasets…"
-            className="h-9 w-64 rounded-md border border-input bg-card pl-8 pr-3 text-sm shadow-card placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-            aria-label="Search datasets"
-          />
-        </div>
-        <select
-          value={typeFilter}
-          onChange={(event) => {
-            setPage(1);
-            setTypeFilter(event.target.value);
-          }}
-          className="h-9 rounded-md border border-input bg-card px-3 text-sm shadow-card focus:outline-none focus:ring-2 focus:ring-ring"
-          aria-label="Filter by connector type"
-        >
-          <option value="">All types</option>
-          <option value="csv">CSV</option>
-          <option value="xlsx">XLSX</option>
-          <option value="mongodb">MongoDB</option>
-          <option value="webhook">Webhook</option>
-        </select>
-        {filtering ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setPage(1);
-              setSearch("");
-              setTypeFilter("");
-            }}
+            className="h-9 rounded-md border border-input bg-card px-3 text-sm shadow-card focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-label="Filter by connector type"
           >
-            Clear filters
-          </Button>
-        ) : null}
-        {canCreate ? (
-          <div className="ml-auto flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-4 w-4" /> Connect source
+            <option value="">All types</option>
+            <option value="csv">CSV</option>
+            <option value="xlsx">XLSX</option>
+            <option value="mongodb">MongoDB</option>
+            <option value="webhook">Webhook</option>
+          </select>
+          {filtering ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setPage(1);
+                setSearch("");
+                setTypeFilter("");
+              }}
+            >
+              Clear filters
             </Button>
-            <Button size="sm" onClick={() => setImportOpen(true)}>
-              <Upload className="h-4 w-4" /> Upload file
-            </Button>
-          </div>
-        ) : null}
+          ) : null}
+          {canCreate ? (
+            <div className="ml-auto flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => setCreateOpen(true)}>
+                <Plus className="h-4 w-4" /> Connect source
+              </Button>
+              <Button size="sm" onClick={() => setImportOpen(true)}>
+                <Upload className="h-4 w-4" /> Upload file
+              </Button>
+            </div>
+          ) : null}
+        </div>
+
+        {rows.length ? (
+          <DataTable<ConnectorRow>
+            columns={columns}
+            data={rows}
+            meta={meta}
+            onPageChange={setPage}
+            getRowId={(row) => row._id}
+          />
+        ) : (
+          <EmptyState title="No matching datasets" description="Try another search or type." />
+        )}
       </div>
-
-      {rows.length ? (
-        <DataTable<ConnectorRow>
-          columns={columns}
-          data={rows}
-          meta={meta}
-          onPageChange={setPage}
-          getRowId={(row) => row._id}
-        />
-      ) : (
-        <EmptyState title="No matching datasets" description="Try another search or type." />
-      )}
       {importDialog}
-
-      <CreateConnectorDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onCreated={() => {
-          queryClient.invalidateQueries({ queryKey: ["connectors"] });
-          setCreateOpen(false);
-        }}
-      />
-    </div>
+      {createDialog}
+    </>
   );
 }

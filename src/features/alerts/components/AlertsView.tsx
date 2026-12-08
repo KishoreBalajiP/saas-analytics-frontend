@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Play, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -83,6 +83,7 @@ export function AlertsView() {
   const [createOpen, setCreateOpen] = useState(false);
   const query = useQuery({
     queryKey: ["alerts", "list", page],
+    placeholderData: keepPreviousData,
     queryFn: () => alertsApi.list({ page, limit: 20 }),
     enabled: canView,
   });

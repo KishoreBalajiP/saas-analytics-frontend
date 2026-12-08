@@ -4,6 +4,7 @@ import {
   changedPositions,
   columnSpanClass,
   moveWidget,
+  placeWidget,
   orderWidgets,
   reflow,
   resizeWidget,
@@ -46,5 +47,17 @@ describe("dashboard layout", () => {
     expect(columnSpanClass({ w: 4 })).toBe("md:col-span-4");
     expect(columnSpanClass({ w: 40 })).toBe("md:col-span-12");
     expect(columnSpanClass(null)).toBe("md:col-span-6");
+  });
+});
+
+describe("placeWidget", () => {
+  const row = ["a", "b", "c"].map((_id) => ({ _id, position: { w: 6, h: 4 } }));
+  const order = (id: string, target: string) => [...placeWidget(row, id, target).keys()].join("");
+
+  it("moves a dragged widget to the place it was dropped on", () => {
+    expect(order("a", "c")).toBe("bca");
+    expect(order("c", "a")).toBe("cab");
+    expect(order("a", "a")).toBe("abc");
+    expect(order("missing", "a")).toBe("abc");
   });
 });

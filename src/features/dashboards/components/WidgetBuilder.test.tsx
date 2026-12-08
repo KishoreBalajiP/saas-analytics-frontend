@@ -32,7 +32,10 @@ function renderBuilder() {
       <WidgetBuilder
         dashboardId="d1"
         widget={null}
-        connectors={[{ _id: "c1", name: "Orders" }]}
+        connectors={[
+          { _id: "c1", name: "Orders" },
+          { _id: "c2", name: "Customers" },
+        ]}
         onSaved={onSaved}
       />
     </QueryClientProvider>,
@@ -40,10 +43,12 @@ function renderBuilder() {
   return { onSaved };
 }
 
-function fillBarWidget() {
-  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "By region" } });
+async function fillBarWidget() {
+  fireEvent.change(screen.getByLabelText("Title"), { target: { value: "By region" } });
   fireEvent.change(screen.getByLabelText("Dataset"), { target: { value: "c1" } });
-  fireEvent.click(screen.getByRole("button", { name: /add metric/i }));
+  // The field lists open once the dataset's columns are known.
+  await screen.findByText("Start from a suggestion");
+  fireEvent.click(screen.getByRole("button", { name: /add measure/i }));
   fireEvent.change(screen.getByLabelText("Metric 1 aggregation"), {
     target: { value: "count_distinct" },
   });
@@ -69,8 +74,8 @@ beforeEach(() => {
 describe("WidgetBuilder", () => {
   it("produces a valid widget from the visual controls", async () => {
     const { onSaved } = renderBuilder();
-    fillBarWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+    await fillBarWidget();
+    fireEvent.click(screen.getByRole("button", { name: "Add to dashboard" }));
     await waitFor(() => expect(api.createWidget).toHaveBeenCalled());
     expect(api.createWidget.mock.calls[0]?.[0]).toBe("d1");
     expect(api.createWidget.mock.calls[0]?.[1]).toMatchObject({
@@ -88,10 +93,10 @@ describe("WidgetBuilder", () => {
 
   it("blocks saving a chart without group-by and shows the issue", async () => {
     renderBuilder();
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "x" } });
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "x" } });
     fireEvent.change(screen.getByLabelText("Dataset"), { target: { value: "c1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
-    expect(await screen.findByText(/needs a group-by field/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add to dashboard" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/needs a group-by field/);
     expect(api.createWidget).not.toHaveBeenCalled();
   });
 
@@ -102,26 +107,40 @@ describe("WidgetBuilder", () => {
       ]),
     );
     renderBuilder();
-    fillBarWidget();
-    fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+    await fillBarWidget();
+    fireEvent.click(screen.getByRole("button", { name: "Add to dashboard" }));
     expect(
       await screen.findByText(/\[0\]\.field: "region" is not a field of this dataset/),
     ).toBeInTheDocument();
   });
 
-  it("previews through the analytics endpoint", async () => {
+  it("updates the preview by itself, through the analytics endpoint", async () => {
     api.runQuery.mockResolvedValue({
       result: { rows: [{ region: "EU", count_distinct_customer: 2 }] },
       meta: {},
     });
     renderBuilder();
-    fillBarWidget();
-    fireEvent.click(screen.getByRole("button", { name: /preview/i }));
+    await fillBarWidget();
     await waitFor(() => expect(api.runQuery).toHaveBeenCalled());
     expect(api.runQuery.mock.calls[0]?.[0]).toMatchObject({
       connectorIds: ["c1"],
       groupBy: [{ field: "region" }],
     });
-    expect(await screen.findByLabelText("Widget preview")).toBeInTheDocument();
+    expect(screen.getByLabelText("Widget preview")).toBeInTheDocument();
+  });
+
+  it("adds a suggested chart without typing anything", async () => {
+    api.runQuery.mockResolvedValue({ result: { rows: [{ region: "EU", count: 2 }] }, meta: {} });
+    renderBuilder();
+    fireEvent.change(screen.getByLabelText("Dataset"), { target: { value: "c1" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Number of rows by region" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add to dashboard" }));
+    await waitFor(() => expect(api.createWidget).toHaveBeenCalled());
+    expect(api.createWidget.mock.calls[0]?.[1]).toMatchObject({
+      name: "Number of rows by region",
+      type: "bar",
+      query: { metrics: [{ op: "count" }], groupBy: [{ field: "region" }] },
+      visualization: { limit: 10 },
+    });
   });
 });

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import * as aiApi from "@/features/ai/api";
 import type { AiChartType } from "@/features/ai/api";
+import { AskSetupDetails, askUnavailableText } from "@/features/ai/unavailable";
 import { AnswerView } from "@/features/ai/components/AskView";
 import { AddToDashboardButton } from "@/features/dashboards/components/AddToDashboardDialog";
 
@@ -37,9 +38,9 @@ export function AskWidgetPanel({
       <div role="status" className="space-y-2 rounded-md border border-dashed p-4 text-sm">
         <p className="font-medium">Ask is not available</p>
         <p className="text-muted-foreground">
-          {s?.action ?? "Natural-language questions are off for this workspace."} You can still
-          build the widget visually.
+          {askUnavailableText(s)} You can still build the widget visually.
         </p>
+        <AskSetupDetails status={s} />
         {s?.reason === "AI_CONSENT_REQUIRED" ? (
           <Button asChild size="sm" variant="outline">
             <AppLink to="/ask">Review AI consent</AppLink>

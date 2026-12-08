@@ -1,30 +1,43 @@
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AppLink } from "@/components/common/AppLink";
 import { Brand } from "@/components/common/Brand";
-import { PreviewTile, RegionBars, TrendChart } from "@/components/common/ProductPreview";
+import { PreviewTile, TrendChart } from "@/components/common/ProductPreview";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+const POINTS = [
+  "Import spreadsheets or a whole MongoDB database",
+  "Build charts visually, with a live preview",
+  "Share with your team and control who sees what",
+];
 
 /** Form on the left, product panel on the right (large screens only). */
 export function PublicAuthLayout({
   children,
   contentClassName,
+  alternate = "login",
 }: {
   children: ReactNode;
   contentClassName?: string;
+  /** The other account page offered in the header. */
+  alternate?: "login" | "register";
 }) {
   return (
-    <div className="grid min-h-screen bg-card lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-screen bg-card lg:grid-cols-[1.15fr_1fr]">
       <div className="flex min-w-0 flex-col">
         <header className="flex h-16 shrink-0 items-center justify-between px-5 sm:px-8">
           <Brand />
-          <nav className="flex items-center gap-5 text-sm" aria-label="Account navigation">
-            <AppLink to="/login" className="text-muted-foreground hover:text-foreground">
-              Sign in
-            </AppLink>
-            <AppLink to="/register" className="font-medium text-primary hover:underline">
-              Create workspace
-            </AppLink>
+          <nav className="flex items-center gap-3 text-sm" aria-label="Account navigation">
+            <span className="hidden text-muted-foreground sm:inline">
+              {alternate === "register" ? "New to Analivo?" : "Already have a workspace?"}
+            </span>
+            <Button asChild variant="outline" size="sm">
+              <AppLink to={`/${alternate}`}>
+                {alternate === "register" ? "Create workspace" : "Sign in"}
+              </AppLink>
+            </Button>
           </nav>
         </header>
         <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
@@ -33,7 +46,7 @@ export function PublicAuthLayout({
               // Cards sit flat on the form column.
               "w-full [&>div]:border-0 [&>div]:bg-transparent [&>div]:shadow-none",
               contentClassName,
-              "max-w-lg",
+              "max-w-md",
             )}
           >
             {children}
@@ -59,18 +72,18 @@ export function PublicAuthLayout({
         <p className="max-w-md text-balance text-3xl font-semibold leading-tight tracking-[-0.03em] text-sidebar-accent-foreground">
           Dashboards from the data you already have
         </p>
-        <p className="mt-3 max-w-md leading-7 text-sidebar-foreground/75">
-          Connect a source, build the charts you need, and share them with your team.
-        </p>
-        <div aria-hidden="true" className="mt-10 max-w-xl space-y-3">
-          <PreviewTile title="Revenue by month (sample data)">
+        <ul className="mt-6 space-y-3">
+          {POINTS.map((point) => (
+            <li key={point} className="flex gap-3 leading-6 text-sidebar-foreground/85">
+              <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-sidebar-primary" />
+              {point}
+            </li>
+          ))}
+        </ul>
+        <div aria-hidden="true" className="mt-10 max-w-xl [@media(max-height:640px)]:hidden">
+          <PreviewTile title="Revenue by month (sample data)" className="p-5">
+            <p className="-mt-2 mb-5 text-3xl font-semibold tracking-tight">$88,240</p>
             <TrendChart />
-          </PreviewTile>
-          <PreviewTile
-            title="Revenue by region (sample data)"
-            className="[@media(max-height:800px)]:hidden"
-          >
-            <RegionBars />
           </PreviewTile>
         </div>
       </aside>

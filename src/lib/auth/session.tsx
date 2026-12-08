@@ -14,6 +14,7 @@ import { endSupportSession } from "./supportSession";
 import { hasPermission as checkPermission } from "@/lib/permissions";
 import type { Me } from "@/lib/api/types";
 import { expectsLiveSession } from "./sessionHint";
+import { isWorkspaceId } from "./workspaceSlug";
 
 export type SessionStatus = "loading" | "authenticated" | "anonymous";
 
@@ -43,7 +44,9 @@ const TENANT_SLUG_KEY = "saas.tenantSlug";
 function readStoredSlug() {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(TENANT_SLUG_KEY);
+    const stored = window.localStorage.getItem(TENANT_SLUG_KEY);
+    // Earlier versions could store the workspace id here; it is not a slug.
+    return stored && !isWorkspaceId(stored) ? stored : null;
   } catch {
     return null;
   }
@@ -140,11 +143,11 @@ function useSessionState(audience: "tenant" | "admin"): SessionState {
         sessionCache[audience] = {
           accessToken: currentToken,
           me: profile,
-          tenantSlug: profile.tenantId ?? readStoredSlug(),
+          tenantSlug: profile.tenant?.slug ?? readStoredSlug(),
         };
       }
       setMe(profile);
-      if (profile.tenantId) setTenantSlug(profile.tenantId);
+      if (profile.tenant?.slug) setTenantSlug(profile.tenant.slug);
       setRestoreError(null);
       setStatus("authenticated");
     } catch (error) {
@@ -206,7 +209,7 @@ function useSessionState(audience: "tenant" | "admin"): SessionState {
         sessionCache[audience] = {
           accessToken: currentToken,
           me: profile,
-          tenantSlug: slug ?? profile.tenantId ?? readStoredSlug(),
+          tenantSlug: slug ?? profile.tenant?.slug ?? readStoredSlug(),
         };
       }
       setMe(profile);

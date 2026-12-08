@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import * as aiApi from "@/features/ai/api";
 import type { AiAnswer, AiChartType } from "@/features/ai/api";
+import { AskSetupDetails, askUnavailableText } from "@/features/ai/unavailable";
 import { AddToDashboardButton } from "@/features/dashboards/components/AddToDashboardDialog";
 import { useTenantSession } from "@/lib/auth/session";
 import { Permissions, hasPermission } from "@/lib/permissions";
@@ -104,19 +105,19 @@ export function AskView() {
       <EmptyState
         icon={<MessageSquare className="h-5 w-5" />}
         title="Ask is not available"
-        description={
-          s?.action ??
-          "Natural-language questions are off for this workspace. Use the query builder in Analytics instead."
-        }
+        description={`${askUnavailableText(s)} You can answer the same questions with the query builder in Analytics.`}
         action={
           s?.reason === "FEATURE_NOT_AVAILABLE" ? (
             <Button asChild variant="outline">
               <AppLink to="/pricing">View plans</AppLink>
             </Button>
           ) : (
-            <Button asChild variant="outline">
-              <AppLink to="/analytics">Open Analytics</AppLink>
-            </Button>
+            <div className="flex flex-col items-center gap-4">
+              <Button asChild variant="outline">
+                <AppLink to="/analytics">Open Analytics</AppLink>
+              </Button>
+              <AskSetupDetails status={s} />
+            </div>
           )
         }
       />
@@ -170,7 +171,7 @@ export function AskView() {
         />
         <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
           <p className="hidden text-xs text-muted-foreground sm:block">
-            Enter to ask · Shift + Enter for a new line · Read-only, every answer shows its query
+            Enter to ask · Shift + Enter for a new line · Every answer shows its query
           </p>
           <Button type="submit" disabled={pending} className="ml-auto">
             {pending ? (

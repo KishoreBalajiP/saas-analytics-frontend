@@ -1,34 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Eye, Plus, Save, SlidersHorizontal, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { Eye, Save, Settings2 } from "lucide-react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { AppLink } from "@/components/common/AppLink";
-import {
-  EmptyState,
-  ErrorState,
-  InlineFieldErrors,
-  TableSkeleton,
-} from "@/components/common/states";
+import { EmptyState, ErrorState, InlineFieldErrors } from "@/components/common/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import * as connectorsApi from "@/features/datasets/api";
 import { AskWidgetPanel } from "@/features/ai/components/AskWidgetPanel";
 import * as dashboardsApi from "@/features/dashboards/api";
-import {
-  WIDTH_OPTIONS,
-  changedPositions,
-  moveWidget,
-  orderWidgets,
-  reflow,
-  resizeWidget,
-} from "@/features/dashboards/layout";
-import { selectableDatasets } from "@/features/datasets/sync";
+import { orderWidgets } from "@/features/dashboards/layout";
+import { isSyncInFlight, selectableDatasets } from "@/features/datasets/sync";
 import { DateRangeFields } from "@/features/analytics/components/DateRangeFields";
 import {
   dateRangeFromDraft,
@@ -36,10 +32,11 @@ import {
   validateDateRangeDraft,
   type DateRangeDraft,
 } from "@/features/analytics/dateRange";
-import type { Dashboard, Widget } from "@/lib/api/types";
+import type { AnalyticsResult, Dashboard, DashboardExecutionEntry, Widget } from "@/lib/api/types";
 import { Permissions, hasPermission } from "@/lib/permissions";
 import { useTenantSession } from "@/lib/auth/session";
 
+import { EditorCanvas } from "./EditorCanvas";
 import { SharingPanel } from "./SharingPanel";
 import { WidgetBuilder } from "./WidgetBuilder";
 
@@ -67,16 +64,23 @@ export function DashboardEditor({ dashboardId }: { dashboardId: string }) {
   const queryClient = useQueryClient();
   const canView = hasPermission(permissions, Permissions.DASHBOARDS_VIEW);
   const canUpdate = hasPermission(permissions, Permissions.DASHBOARDS_UPDATE);
-  const [selectedWidget, setSelectedWidget] = useState<Widget | null>(null);
+  const canExecute = hasPermission(permissions, Permissions.ANALYTICS_VIEW);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [addMode, setAddMode] = useState<"visual" | "ask">("visual");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // Raised after each added widget so the form starts empty again.
+  const [draftNumber, setDraftNumber] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
 
+  const widgetsKey = ["dashboards", dashboardId, "widgets", { page: 1, limit: 200 }] as const;
+  const executionKey = ["dashboards", "execution", dashboardId] as const;
   const dashboardQuery = useQuery({
     queryKey: ["dashboards", "detail", dashboardId],
     queryFn: () => dashboardsApi.get(dashboardId),
     enabled: canView && !!dashboardId,
   });
   const widgetsQuery = useQuery({
-    queryKey: ["dashboards", dashboardId, "widgets", { page: 1, limit: 200 }],
+    queryKey: widgetsKey,
     queryFn: () => dashboardsApi.listWidgets(dashboardId, { page: 1, limit: 200 }),
     enabled: canView && !!dashboardId,
   });
@@ -84,16 +88,24 @@ export function DashboardEditor({ dashboardId }: { dashboardId: string }) {
     queryKey: ["connectors", "list", { limit: 200 }],
     queryFn: () => connectorsApi.list({ limit: 200 }),
     enabled: canUpdate,
+    // A dataset that is still importing appears here when it is ready.
+    refetchInterval: (query) =>
+      query.state.data?.data.some((dataset) => isSyncInFlight(dataset)) ? 3000 : false,
   });
   const refreshWidgets = () => {
     void queryClient.invalidateQueries({ queryKey: ["dashboards", dashboardId, "widgets"] });
-    void queryClient.invalidateQueries({ queryKey: ["dashboards", "execution", dashboardId] });
+    void queryClient.invalidateQueries({ queryKey: executionKey });
   };
 
   if (!canView || !canUpdate)
     return <ErrorState error={{ statusCode: 403 }} resource="Dashboard editor" />;
   if (dashboardQuery.isLoading || widgetsQuery.isLoading || connectorsQuery.isLoading)
-    return <TableSkeleton rows={4} cols={3} />;
+    return (
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_25rem]" aria-busy="true">
+        <Skeleton className="h-[32rem] rounded-xl" />
+        <Skeleton className="h-[32rem] rounded-xl" />
+      </div>
+    );
   if (dashboardQuery.isError)
     return (
       <ErrorState
@@ -122,228 +134,172 @@ export function DashboardEditor({ dashboardId }: { dashboardId: string }) {
   const dashboard = dashboardQuery.data as Dashboard | undefined;
   if (!dashboard) return null;
   const widgets = orderWidgets((widgetsQuery.data?.data ?? dashboard.widgets ?? []) as Widget[]);
+  const selected = widgets.find((w) => w._id === selectedId) ?? null;
   // Builders offer ready datasets only; a widget's current dataset stays selectable.
   const connectors = selectableDatasets(
     connectorsQuery.data?.data ?? [],
     widgets.map((w) => w.datasetId),
   );
+  const importing = (connectorsQuery.data?.data ?? []).some((c) => isSyncInFlight(c));
+
+  const openPanel = (widgetId: string | null) => {
+    setSelectedId(widgetId);
+    // On narrow screens the panel sits below the canvas.
+    if (window.matchMedia("(max-width: 1279px)").matches)
+      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  /** Show a saved widget at once, with its preview data, then confirm with the server. */
+  const showSaved = (saved: Widget, result?: AnalyticsResult) => {
+    queryClient.setQueryData<typeof widgetsQuery.data>(widgetsKey, (page) =>
+      page ? { ...page, data: [...page.data.filter((w) => w._id !== saved._id), saved] } : page,
+    );
+    if (result)
+      queryClient.setQueryData<DashboardExecutionEntry[]>(executionKey, (entries) => [
+        ...(entries ?? []).filter((entry) => entry.widgetId !== saved._id),
+        { widgetId: saved._id, name: saved.name, type: saved.type, result },
+      ]);
+    setSelectedId(null);
+    setDraftNumber((n) => n + 1);
+    refreshWidgets();
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm">
-          <Badge
-            variant={dashboard.status === "published" ? "success" : "secondary"}
-            className="capitalize"
-          >
-            {dashboard.status}
-          </Badge>
-          <span className="font-medium">{dashboard.name}</span>
-          <span className="text-muted-foreground">
-            · {widgets.length} widget{widgets.length === 1 ? "" : "s"}
-          </span>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-card">
+        <h2 className="min-w-0 truncate font-semibold">{dashboard.name}</h2>
+        <Badge
+          variant={dashboard.status === "published" ? "success" : "secondary"}
+          className="capitalize"
+        >
+          {dashboard.status}
+        </Badge>
+        <span className="text-sm text-muted-foreground">
+          {widgets.length} widget{widgets.length === 1 ? "" : "s"}
+        </span>
+        <div className="ml-auto flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>
+            <Settings2 className="h-4 w-4" /> Settings and sharing
+          </Button>
+          <Button size="sm" asChild>
+            <AppLink to={`/dashboards/${dashboardId}` as string}>
+              <Eye className="h-4 w-4" /> View dashboard
+            </AppLink>
+          </Button>
         </div>
-        <Button variant="outline" size="sm" asChild>
-          <AppLink to={`/dashboards/${dashboardId}` as string}>
-            <Eye className="mr-1 h-4 w-4" /> View dashboard
-          </AppLink>
-        </Button>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)]">
-        <div className="min-w-0 space-y-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-              <CardTitle>{selectedWidget ? "Edit widget" : "Add a widget"}</CardTitle>
-              {selectedWidget ? (
-                <Button size="sm" variant="outline" onClick={() => setSelectedWidget(null)}>
-                  <Plus className="mr-1 h-4 w-4" /> New widget
-                </Button>
-              ) : (
-                <div role="tablist" aria-label="How to add a widget" className="flex gap-1">
-                  <Button
-                    role="tab"
-                    aria-selected={addMode === "visual"}
-                    size="sm"
-                    variant={addMode === "visual" ? "secondary" : "ghost"}
-                    onClick={() => setAddMode("visual")}
-                  >
-                    <SlidersHorizontal className="mr-1 h-4 w-4" /> Build visually
-                  </Button>
-                  <Button
-                    role="tab"
-                    aria-selected={addMode === "ask"}
-                    size="sm"
-                    variant={addMode === "ask" ? "secondary" : "ghost"}
-                    onClick={() => setAddMode("ask")}
-                  >
-                    <Sparkles className="mr-1 h-4 w-4" /> Ask AI
-                  </Button>
-                </div>
-              )}
-            </CardHeader>
-            <CardContent>
-              {selectedWidget || addMode === "visual" ? (
-                connectors.length === 0 && !selectedWidget ? (
-                  <EmptyState
-                    title="No ready datasets"
-                    description="Upload a file or sync a data source first. Datasets that are still importing appear here once they are ready."
-                    action={
-                      <Button asChild>
-                        <AppLink to="/datasets">Go to Datasets</AppLink>
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <WidgetBuilder
-                    key={selectedWidget?._id ?? "new"}
-                    dashboardId={dashboardId}
-                    widget={selectedWidget}
-                    connectors={connectors}
-                    onSaved={() => {
-                      setSelectedWidget(null);
-                      refreshWidgets();
-                    }}
-                  />
-                )
-              ) : (
-                <AskWidgetPanel dashboardId={dashboardId} onAdded={refreshWidgets} />
-              )}
-            </CardContent>
-          </Card>
-          <DashboardSettings
-            dashboard={dashboard}
-            onSaved={() =>
-              void queryClient.invalidateQueries({
-                queryKey: ["dashboards", "detail", dashboardId],
-              })
-            }
-          />
-          {/* vizbuilder: share management for the creator / dashboards.assign holders. */}
-          {!dashboard.access || dashboard.access === "manage" ? (
-            <SharingPanel dashboardId={dashboardId} />
-          ) : null}
-        </div>
-        <LayoutPanel
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <EditorCanvas
           dashboardId={dashboardId}
           widgets={widgets}
-          selectedId={selectedWidget?._id ?? null}
-          onSelect={setSelectedWidget}
-          onChanged={refreshWidgets}
+          widgetsKey={widgetsKey}
+          canExecute={canExecute}
+          selectedId={selectedId}
+          onSelect={(widget) => openPanel(widget._id)}
+          onAdd={() => openPanel(null)}
+          onDeleted={(id) => {
+            if (id === selectedId) setSelectedId(null);
+            refreshWidgets();
+          }}
         />
-      </div>
-    </div>
-  );
-}
 
-/**
- * Widget order and width on the 12-column grid (no drag-and-drop): move a
- * widget up/down or change its width; the layout reflows and only changed
- * positions are saved.
- */
-function LayoutPanel({
-  dashboardId,
-  widgets,
-  selectedId,
-  onSelect,
-  onChanged,
-}: {
-  dashboardId: string;
-  widgets: Widget[];
-  selectedId: string | null;
-  onSelect: (widget: Widget) => void;
-  onChanged: () => void;
-}) {
-  const save = useMutation({
-    mutationFn: async (next: ReturnType<typeof reflow>) => {
-      for (const change of changedPositions(widgets, next)) {
-        await dashboardsApi.updateWidget(dashboardId, change.id, { position: change.position });
-      }
-    },
-    onSuccess: onChanged,
-    onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Unable to save the layout");
-      onChanged();
-    },
-  });
-
-  return (
-    <Card className="h-fit">
-      <CardHeader>
-        <CardTitle>Layout</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Widgets appear in this order, left to right. Pick one to edit it.
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {widgets.length === 0 ? (
-          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-            No widgets yet. Build one visually or ask a question to add your first chart.
-          </p>
-        ) : (
-          widgets.map((widget, index) => (
-            <div
-              key={widget._id}
-              className={`flex flex-wrap items-center gap-2 rounded-md border p-2 ${selectedId === widget._id ? "border-primary bg-primary/5" : ""}`}
-            >
-              <button
-                type="button"
-                className="min-w-0 flex-1 truncate text-left text-sm hover:underline"
-                onClick={() => onSelect(widget)}
-                title={`Edit ${widget.name}`}
+        <aside
+          ref={panelRef}
+          aria-label={selected ? "Edit widget" : "Add a widget"}
+          className="scroll-mt-4 rounded-xl border border-border bg-card shadow-card xl:sticky xl:top-0 xl:max-h-[calc(100dvh-7.5rem)] xl:overflow-y-auto"
+        >
+          <div className="sticky top-0 z-20 flex items-center justify-between gap-2 rounded-t-xl border-b border-border bg-card px-5 py-3">
+            <h2 className="truncate font-semibold">{selected ? "Edit widget" : "Add a widget"}</h2>
+            {selected ? (
+              <Button size="sm" variant="ghost" onClick={() => setSelectedId(null)}>
+                Cancel
+              </Button>
+            ) : (
+              <div
+                role="group"
+                aria-label="How to add a widget"
+                className="flex rounded-md bg-muted p-0.5"
               >
-                <span className="font-medium">{widget.name}</span>
-                <span className="ml-2 text-xs text-muted-foreground">{widget.type}</span>
-              </button>
-              <select
-                aria-label={`Width of ${widget.name}`}
-                className="h-8 rounded-md border border-input bg-card px-1 text-xs"
-                value={
-                  WIDTH_OPTIONS.some((o) => o.value === widget.position?.w)
-                    ? widget.position?.w
-                    : ""
-                }
-                disabled={save.isPending}
-                onChange={(e) =>
-                  save.mutate(resizeWidget(widgets, widget._id, Number(e.target.value)))
-                }
-              >
-                {!WIDTH_OPTIONS.some((o) => o.value === widget.position?.w) ? (
-                  <option value="">Custom</option>
-                ) : null}
-                {WIDTH_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
+                {(
+                  [
+                    ["visual", "Build"],
+                    ["ask", "Ask AI"],
+                  ] as const
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={addMode === mode}
+                    onClick={() => setAddMode(mode)}
+                    className={cn(
+                      "rounded px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      addMode === mode
+                        ? "bg-card text-foreground shadow-card"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {label}
+                  </button>
                 ))}
-              </select>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8"
-                aria-label={`Move ${widget.name} up`}
-                disabled={index === 0 || save.isPending}
-                onClick={() => save.mutate(moveWidget(widgets, widget._id, -1))}
-              >
-                <ArrowUp className="h-4 w-4" />
-              </Button>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8"
-                aria-label={`Move ${widget.name} down`}
-                disabled={index === widgets.length - 1 || save.isPending}
-                onClick={() => save.mutate(moveWidget(widgets, widget._id, 1))}
-              >
-                <ArrowDown className="h-4 w-4" />
-              </Button>
-            </div>
-          ))
-        )}
-      </CardContent>
-    </Card>
+              </div>
+            )}
+          </div>
+          <div className="p-5">
+            {!selected && addMode === "ask" ? (
+              <AskWidgetPanel dashboardId={dashboardId} onAdded={refreshWidgets} />
+            ) : connectors.length === 0 && !selected ? (
+              <EmptyState
+                title={importing ? "Your data is importing" : "No data yet"}
+                description={
+                  importing
+                    ? "This panel opens by itself when the first dataset is ready."
+                    : "Paste a database connection string or upload a file, then come back to build charts from it."
+                }
+                action={
+                  <Button asChild variant={importing ? "outline" : "default"}>
+                    <AppLink to="/datasets">{importing ? "View datasets" : "Add data"}</AppLink>
+                  </Button>
+                }
+              />
+            ) : (
+              <WidgetBuilder
+                key={selected?._id ?? `new-${draftNumber}`}
+                dashboardId={dashboardId}
+                widget={selected}
+                connectors={connectors}
+                onSaved={showSaved}
+              />
+            )}
+          </div>
+        </aside>
+      </div>
+
+      <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader className="mb-5">
+            <SheetTitle>Settings and sharing</SheetTitle>
+            <SheetDescription>Name, default date range, and who can open it.</SheetDescription>
+          </SheetHeader>
+          <div className="space-y-6">
+            <DashboardSettings
+              dashboard={dashboard}
+              onSaved={() => {
+                void queryClient.invalidateQueries({
+                  queryKey: ["dashboards", "detail", dashboardId],
+                });
+                // The default date range changes what every widget shows.
+                void queryClient.invalidateQueries({ queryKey: executionKey });
+              }}
+            />
+            {/* vizbuilder: share management for the creator / dashboards.assign holders. */}
+            {!dashboard.access || dashboard.access === "manage" ? (
+              <SharingPanel dashboardId={dashboardId} />
+            ) : null}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 }
 

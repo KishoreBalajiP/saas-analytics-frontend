@@ -7,9 +7,9 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Sign in - Analivo" },
-      { name: "description", content: "Sign in to your Analivo tenant workspace." },
+      { name: "description", content: "Sign in to your Analivo workspace." },
       { property: "og:title", content: "Sign in - Analivo" },
-      { property: "og:description", content: "Sign in to your Analivo tenant workspace." },
+      { property: "og:description", content: "Sign in to your Analivo workspace." },
     ],
   }),
   component: LoginLayout,
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/login")({
 function LoginLayout() {
   return (
     <TenantSessionProvider>
-      <PublicAuthLayout contentClassName="max-w-xl">
+      <PublicAuthLayout contentClassName="max-w-xl" alternate="register">
         <Outlet />
       </PublicAuthLayout>
     </TenantSessionProvider>

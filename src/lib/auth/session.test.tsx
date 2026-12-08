@@ -121,7 +121,8 @@ describe("TenantSessionProvider", () => {
       const me = {
         id: "u1",
         email: "test@acme.com",
-        tenantId: "acme",
+        tenantId: "t1",
+        tenant: { name: "Acme", slug: "acme" },
         permissions: ["dashboards.view", "analytics.view"],
       };
       mockedAuthApi.tenantMe.mockResolvedValue(me);

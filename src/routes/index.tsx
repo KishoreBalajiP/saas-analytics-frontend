@@ -1,16 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Menu, X } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Check,
+  Code2,
+  KeyRound,
+  Lightbulb,
+  Menu,
+  Ruler,
+  Users,
+  X,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { AppLink } from "@/components/common/AppLink";
 import { Brand } from "@/components/common/Brand";
 import {
-  DashboardPreview,
-  PreviewTile,
-  ProductTable,
-  RegionBars,
-  TrendChart,
-} from "@/components/common/ProductPreview";
+  AskPreview,
+  BuilderPreview,
+  ImportPreview,
+  MonitorPreview,
+} from "@/components/common/FeaturePreviews";
+import { DashboardPreview } from "@/components/common/ProductPreview";
 import { PublicFooter } from "@/components/common/PublicFooter";
 import { Button } from "@/components/ui/button";
 import { TenantSessionProvider, useTenantSession } from "@/lib/auth/session";
@@ -30,26 +41,85 @@ export const Route = createFileRoute("/")({
 
 // Only connectors with an end-to-end workflow.
 const SOURCES = [
-  ["CSV", "Upload a file"],
-  ["XLSX", "Upload a workbook"],
-  ["MongoDB", "Sync a collection"],
-  ["Webhooks", "Receive signed events"],
+  ["MongoDB", "Paste a connection URL and import many collections at once"],
+  ["CSV", "Upload an export from any tool"],
+  ["XLSX", "Upload an Excel workbook"],
+  ["Webhooks", "Receive signed events from your own apps"],
 ] as const;
 
-const STEPS = [
-  ["Connect", "Upload a file, sync MongoDB, or send events to a webhook."],
-  ["Explore", "Filter, group and total your data without writing code."],
-  ["Build", "Save the results as charts and arrange them on a dashboard."],
-  ["Share", "Give teammates access, schedule a report, or embed a dashboard."],
+const TOUR = [
+  {
+    id: "features",
+    title: "Bring in a whole database, not one table at a time",
+    text: "Paste a MongoDB connection URL, tick the collections you need and import them together. Each one becomes a dataset with its columns already recognised.",
+    points: [
+      "Up to 50 collections in one import",
+      "Sync again whenever the source changes",
+      "Stored credentials are encrypted",
+    ],
+    preview: <ImportPreview />,
+  },
+  {
+    id: "dashboards",
+    title: "Build dashboards by choosing, not coding",
+    text: "Pick a dataset and start from a suggested chart, or choose the columns yourself. The chart updates as you work, then you drag and resize it on the dashboard.",
+    points: [
+      "Bar, line, area, pie, KPI and table",
+      "Live preview before you add a chart",
+      "Publish when it is ready to share",
+    ],
+    preview: <BuilderPreview />,
+  },
+  {
+    id: "questions",
+    title: "AI-assisted questions, answered with a chart",
+    text: "Type a question the way you would ask a colleague. Analivo answers from your datasets, and you can keep the chart on a dashboard. It is available when your administrator turns AI on.",
+    points: ["Asking never changes your data", "Answers respect each person's data access"],
+    preview: <AskPreview />,
+  },
+  {
+    id: "monitoring",
+    title: "Hear about a change without checking for it",
+    text: "Set a threshold on the numbers that matter and get notified when one is crossed. Schedule reports so regular figures are ready when people need them.",
+    points: ["Alerts in the app and by email", "Reports in CSV, XLSX or JSON"],
+    preview: <MonitorPreview />,
+  },
+];
+
+const WORKSPACE = [
+  [BarChart3, "Explore", "Filter, group and total any dataset, then save the result as a chart."],
+  [Ruler, "Shared metrics", "Define a metric once and approve it, so every team uses one version."],
+  [Lightbulb, "Insights", "See notable changes in your metrics after your data syncs."],
+  [Code2, "Embedding", "Place published dashboards and charts inside your own product."],
+  [KeyRound, "API access", "Read workspace data from your own systems with scoped keys."],
+  [Users, "Team workspace", "Invite members and share dashboards with the people who need them."],
 ] as const;
 
-const BEYOND = [
+const CONTROLS = [
+  ["Separate workspaces", "Every request is limited to its own workspace on the server."],
+  ["Roles and permissions", "Decide who can view, build, publish and administer."],
+  ["Row-level access", "Limit which rows of a dataset a person can see."],
+  ["Two-step verification", "Protect accounts with an authenticator app and recovery codes."],
+  ["Audit history", "Review who did what across supported workspace actions."],
+] as const;
+
+const QUESTIONS = [
   [
-    "AI-assisted questions",
-    "Type a question in plain language and get a chart you can add to a dashboard. Your administrator decides whether AI is on.",
+    "Do I need to know SQL?",
+    "No. You choose datasets, columns and chart types from menus, and see the result as you go.",
   ],
-  ["Scheduled reports", "Export results, or have them run on the schedule you choose."],
-  ["Alerts", "Set a threshold on a metric and get notified when it is crossed."],
+  [
+    "Which databases can I connect by URL?",
+    "MongoDB today. For anything else, export a CSV or XLSX file, or send events to a webhook.",
+  ],
+  [
+    "Does Analivo change my source data?",
+    "No. Analivo reads from your source and works on its own imported copy. We recommend connecting with a read-only database user.",
+  ],
+  [
+    "Is every feature on every plan?",
+    "No. Features such as embedding, API access and row-level access depend on your plan. You can compare plans inside your workspace.",
+  ],
 ] as const;
 
 export function HomePage() {
@@ -88,14 +158,17 @@ function PublicHome() {
             aria-label="Primary navigation"
           >
             <a href="#features" className={navLink} onClick={() => setMenuOpen(false)}>
-              How it works
+              Product
             </a>
             <a href="#dashboards" className={navLink} onClick={() => setMenuOpen(false)}>
               Dashboards
             </a>
-            <AppLink to="/security" className={navLink}>
+            <a href="#workspace" className={navLink} onClick={() => setMenuOpen(false)}>
+              Capabilities
+            </a>
+            <a href="#security" className={navLink} onClick={() => setMenuOpen(false)}>
               Security
-            </AppLink>
+            </a>
             {signedIn ? null : (
               <AppLink to="/login" className={navLink}>
                 Sign in
@@ -147,98 +220,100 @@ function PublicHome() {
           </div>
         </section>
 
-        <section id="features" className="scroll-mt-16 px-5 py-20 lg:px-8 lg:py-28">
+        <section id="data-sources" className="scroll-mt-16 px-5 pt-20 lg:px-8 lg:pt-24">
           <div className="mx-auto max-w-6xl">
-            <SectionTitle>From raw data to a shared dashboard in four steps</SectionTitle>
-            <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map(([title, text], index) => (
-                <li key={title} className="border-t-2 border-primary pt-5">
-                  <h3 className="text-lg font-semibold">
-                    <span className="mr-2 text-primary">{index + 1}</span>
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-6 text-muted-foreground">{text}</p>
+            <h2 className="text-lg font-semibold">Works with the data you have today</h2>
+            <ul className="mt-6 grid gap-x-8 gap-y-6 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-4">
+              {SOURCES.map(([name, text]) => (
+                <li key={name}>
+                  <p className="text-lg font-semibold">{name}</p>
+                  <p className="mt-1 text-[15px] leading-6 text-muted-foreground">{text}</p>
                 </li>
               ))}
-            </ol>
-            <div
-              id="data-sources"
-              className="mt-16 grid scroll-mt-24 overflow-hidden rounded-xl border border-border bg-background lg:grid-cols-[1.1fr_3fr]"
-            >
-              <h3 className="border-b border-border p-6 text-base font-semibold lg:border-b-0 lg:border-r">
-                Data sources you can connect
-              </h3>
-              <ul className="grid grid-cols-2 gap-6 p-6 sm:grid-cols-4">
-                {SOURCES.map(([name, text]) => (
-                  <li key={name}>
-                    <p className="font-semibold">{name}</p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </ul>
           </div>
         </section>
 
+        <div className="mx-auto max-w-[calc(72rem+2.5rem)] space-y-24 px-5 py-24 lg:max-w-[calc(72rem+4rem)] lg:space-y-32 lg:px-8 lg:py-32">
+          {TOUR.map((item, index) => (
+            <section
+              key={item.id}
+              id={item.id}
+              className="grid scroll-mt-24 items-center gap-10 lg:grid-cols-12 lg:gap-16"
+            >
+              <div className={`lg:col-span-5 ${index % 2 ? "lg:order-2" : ""}`}>
+                <SectionTitle>{item.title}</SectionTitle>
+                <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">
+                  {item.text}
+                </p>
+                <ul className="mt-6 space-y-3">
+                  {item.points.map((point) => (
+                    <li key={point} className="flex gap-3 text-[15px] leading-6">
+                      <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="min-w-0 lg:col-span-7">{item.preview}</div>
+            </section>
+          ))}
+        </div>
+
         <section
-          id="dashboards"
+          id="workspace"
           className="scroll-mt-16 border-y border-border bg-background px-5 py-20 lg:px-8 lg:py-28"
         >
           <div className="mx-auto max-w-6xl">
-            <SectionTitle>What a dashboard shows you</SectionTitle>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Each tile answers one question. Put them side by side and everyone works from the same
-              numbers. The figures below are sample data.
-            </p>
-            <div className="mt-12 grid gap-x-6 gap-y-10 lg:grid-cols-5">
-              <Explained
-                className="lg:col-span-3"
-                title="How is it changing?"
-                text="Line and area charts show a trend over time."
-              >
-                <PreviewTile title="Revenue by month" className="h-full p-5">
-                  <TrendChart />
-                </PreviewTile>
-              </Explained>
-              <Explained
-                className="lg:col-span-2"
-                title="Where does it come from?"
-                text="Bar and pie charts split a total by any field."
-              >
-                <PreviewTile title="Revenue by region" className="h-full p-5">
-                  <RegionBars />
-                </PreviewTile>
-              </Explained>
-              <Explained
-                className="lg:col-span-2"
-                title="Where do we stand?"
-                text="KPI tiles put one key number in plain sight."
-              >
-                <PreviewTile title="Revenue this month" className="flex h-full flex-col p-5">
-                  <p className="my-auto py-6 text-5xl font-semibold tracking-[-0.035em]">$88,240</p>
-                </PreviewTile>
-              </Explained>
-              <Explained
-                className="lg:col-span-3"
-                title="What is behind the number?"
-                text="Tables list the rows, so you can check the detail."
-              >
-                <PreviewTile title="Top products this month" className="h-full p-5">
-                  <ProductTable />
-                </PreviewTile>
-              </Explained>
-            </div>
+            <SectionTitle>One workspace for the whole team's numbers</SectionTitle>
+            <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {WORKSPACE.map(([Icon, title, text]) => (
+                <li key={title} className="flex gap-4">
+                  <Icon aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-primary" />
+                  <div>
+                    <h3 className="text-lg font-semibold">{title}</h3>
+                    <p className="mt-1.5 text-[15px] leading-6 text-muted-foreground">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section className="px-5 py-20 lg:px-8 lg:py-28">
+        <section id="security" className="scroll-mt-16 px-5 py-20 lg:px-8 lg:py-28">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-            <SectionTitle>More ways to get an answer</SectionTitle>
-            <div className="divide-y divide-border border-y border-border">
-              {BEYOND.map(([title, text]) => (
-                <div key={title} className="grid gap-1 py-6 sm:grid-cols-[13rem_1fr] sm:gap-6">
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="text-[15px] leading-6 text-muted-foreground">{text}</p>
+            <div>
+              <SectionTitle>You decide who sees what</SectionTitle>
+              <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">
+                Access is checked on the server for every request, not just hidden in the menus.
+              </p>
+              <AppLink
+                to="/security"
+                className="mt-6 inline-flex items-center gap-2 font-medium text-primary hover:underline"
+              >
+                Read about security
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </AppLink>
+            </div>
+            <dl className="divide-y divide-border border-y border-border">
+              {CONTROLS.map(([title, text]) => (
+                <div key={title} className="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                  <dt className="font-semibold">{title}</dt>
+                  <dd className="text-[15px] leading-6 text-muted-foreground">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section className="border-t border-border px-5 py-20 lg:px-8 lg:py-28">
+          <div className="mx-auto max-w-6xl">
+            <SectionTitle>Before you start</SectionTitle>
+            <div className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
+              {QUESTIONS.map(([question, answer]) => (
+                <div key={question}>
+                  <h3 className="text-lg font-semibold">{question}</h3>
+                  <p className="mt-2 text-[15px] leading-7 text-muted-foreground">{answer}</p>
                 </div>
               ))}
             </div>
@@ -252,13 +327,7 @@ function PublicHome() {
                 Build your first dashboard
               </h2>
               <p className="mt-3 max-w-xl leading-7 text-sidebar-foreground/80">
-                Each workspace's data is kept separate, and roles decide who can see or change it.{" "}
-                <AppLink
-                  to="/security"
-                  className="text-sidebar-accent-foreground underline underline-offset-4"
-                >
-                  Read about security
-                </AppLink>
+                Create a workspace, connect a source and add your first chart.
               </p>
             </div>
             <Button asChild size="lg">
@@ -280,25 +349,5 @@ function SectionTitle({ children }: { children: ReactNode }) {
     <h2 className="max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-4xl">
       {children}
     </h2>
-  );
-}
-
-function Explained({
-  title,
-  text,
-  className,
-  children,
-}: {
-  title: string;
-  text: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={`flex min-w-0 flex-col ${className ?? ""}`}>
-      <h3 className="text-lg font-semibold">{title}</h3>
-      <p className="mb-4 mt-1 text-[15px] leading-6 text-muted-foreground">{text}</p>
-      <div className="flex-1">{children}</div>
-    </div>
   );
 }

@@ -36,7 +36,8 @@ vi.mock("@/lib/auth/session", () => ({
 }));
 
 // Mock React Query
-vi.mock("@tanstack/react-query", () => ({
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
   useQuery: vi.fn(),
   useMutation: vi.fn(),
   useQueryClient: vi.fn(() => ({

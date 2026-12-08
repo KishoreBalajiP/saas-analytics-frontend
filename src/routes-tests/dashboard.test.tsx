@@ -66,6 +66,7 @@ describe("DashboardPage provider composition", () => {
       id: "user-1",
       email: "user@example.test",
       tenantId: "tenant-a",
+      tenant: { name: "Tenant A", slug: "tenant-a" },
       permissions: ["dashboards.view"],
     });
     logoutTenant.mockResolvedValue(undefined);
@@ -81,7 +82,7 @@ describe("DashboardPage provider composition", () => {
     expect(
       await screen.findByRole("heading", { name: "Welcome, user@example.test" }),
     ).toBeVisible();
-    expect(screen.getByText("Workspace: tenant-a")).toBeVisible();
+    expect(screen.getByText("What is happening in Tenant A.")).toBeVisible();
     expect(await screen.findByText("Finish your workspace setup")).toBeVisible();
   });
 

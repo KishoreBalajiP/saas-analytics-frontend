@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import * as dashboardsApi from "@/features/dashboards/api";
+import { dashboardListQuery } from "@/features/dashboards/queries";
 import type { Dashboard, PaginationMeta } from "@/lib/api/types";
 import { errorMessage } from "@/lib/api/quota";
 import { Permissions, hasPermission } from "@/lib/permissions";
@@ -52,11 +53,7 @@ export function DashboardList() {
   const canCreate = hasPermission(permissions, Permissions.DASHBOARDS_CREATE);
   const canDelete = hasPermission(permissions, Permissions.DASHBOARDS_DELETE);
 
-  const query = useQuery({
-    queryKey: ["dashboards", "list", { page, limit: 20 }],
-    queryFn: () => dashboardsApi.list({ page, limit: 20 }),
-    enabled: canView,
-  });
+  const query = useQuery({ ...dashboardListQuery(page), enabled: canView });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => dashboardsApi.remove(id),
@@ -227,10 +224,10 @@ function DashboardFormDialog({
       setError("");
       onOpenChange(false);
       void queryClient.invalidateQueries({ queryKey: ["dashboards"] });
-      // Open the new draft straight away: its empty state offers "Add widget".
+      // Open the new draft in the editor, ready for its first chart.
       if (dashboard?._id) {
         void navigate({
-          to: "/dashboards/$dashboardId",
+          to: "/dashboards/$dashboardId/edit",
           params: { dashboardId: dashboard._id },
         });
       }

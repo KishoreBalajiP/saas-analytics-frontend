@@ -216,6 +216,28 @@ export interface MongoDiscovery {
   collections: { name: string; type: "collection" | "view" }[];
 }
 
+/** Browse a connection string before any dataset exists (nothing is stored). */
+export function discoverNewMongo(uri: string, database?: string) {
+  return request<MongoDiscovery>("/connectors/mongodb/discover", {
+    method: "POST",
+    body: { uri, ...(database ? { database } : {}) },
+  });
+}
+
+export interface MongoImportResult {
+  created: { collection: string; connector: Connector }[];
+  failed: { collection: string; code: string | null; message: string }[];
+}
+
+/** Create one dataset per collection and queue their first syncs (202). */
+export function importMongoCollections(body: {
+  uri: string;
+  database: string;
+  collections: string[];
+}) {
+  return request<MongoImportResult>("/connectors/mongodb/import", { method: "POST", body });
+}
+
 export function discoverMongo(connectorId: string, database?: string) {
   const qs = database ? `?database=${encodeURIComponent(database)}` : "";
   return request<MongoDiscovery>(`/connectors/${connectorId}/discover${qs}`);

@@ -25,6 +25,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import * as connectorsApi from "@/features/datasets/api";
+import { MongoImportPanel } from "@/features/datasets/components/MongoImportPanel";
 import { WebhookSigningInstructions } from "@/features/datasets/components/WebhookSigningInstructions";
 import type { ConnectorType, ConnectorTypeInfo } from "@/lib/api/types";
 import { toastError } from "@/lib/api/quota";
@@ -36,6 +37,18 @@ const TYPE_ICONS: Record<ConnectorType, React.ComponentType<{ className?: string
   mongodb: Database,
   webhook: Webhook,
 };
+
+/** Plain-language names; the API's own text is the fallback for new types. */
+const TYPE_COPY: Partial<Record<ConnectorType, { name: string; description: string }>> = {
+  mongodb: {
+    name: "MongoDB",
+    description: "Paste a connection URL and import as many collections as you need.",
+  },
+  csv: { name: "CSV file", description: "Create a dataset and fill it from CSV files." },
+  xlsx: { name: "Excel file (XLSX)", description: "Create a dataset and fill it from workbooks." },
+  webhook: { name: "Webhook", description: "Receive signed events from your own apps." },
+};
+const TYPE_ORDER: ConnectorType[] = ["mongodb", "csv", "xlsx", "webhook"];
 
 type Step = "type" | "config";
 
@@ -67,11 +80,6 @@ export function CreateConnectorDialog({
   const [xlsxHasHeader, setXlsxHasHeader] = useState(true);
   const [sheet, setSheet] = useState("");
 
-  // MongoDB config
-  const [mongoUri, setMongoUri] = useState("");
-  const [mongoDatabase, setMongoDatabase] = useState("");
-  const [mongoCollection, setMongoCollection] = useState("");
-
   // Webhook config
   const [signingSecret, setSigningSecret] = useState("");
   const [toleranceSeconds, setToleranceSeconds] = useState("300");
@@ -91,9 +99,6 @@ export function CreateConnectorDialog({
       setCsvHasHeader(true);
       setXlsxHasHeader(true);
       setSheet("");
-      setMongoUri("");
-      setMongoDatabase("");
-      setMongoCollection("");
       setSigningSecret("");
       setToleranceSeconds("300");
       setWebhookToken(null);
@@ -110,9 +115,6 @@ export function CreateConnectorDialog({
           break;
         case "xlsx":
           config = { hasHeader: xlsxHasHeader, ...(sheet ? { sheet } : {}) };
-          break;
-        case "mongodb":
-          config = { uri: mongoUri, database: mongoDatabase, collection: mongoCollection };
           break;
         case "webhook":
           // New webhooks always use timestamp-bound (v2) signatures, so the
@@ -143,8 +145,6 @@ export function CreateConnectorDialog({
 
   function validate(): boolean {
     if (!name.trim()) return false;
-    if (selectedType === "mongodb" && (!mongoUri || !mongoDatabase || !mongoCollection))
-      return false;
     if (selectedType === "webhook" && signingSecret.length < 16) return false;
     return true;
   }
@@ -159,17 +159,21 @@ export function CreateConnectorDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {step === "type"
-              ? "Select connector type"
-              : `Configure ${selectedType?.toUpperCase()} connector`}
+              ? "Connect a data source"
+              : selectedType === "mongodb"
+                ? "Connect MongoDB"
+                : `Set up ${(selectedType && TYPE_COPY[selectedType]?.name) || "source"}`}
           </DialogTitle>
           <DialogDescription>
             {step === "type"
-              ? "Choose a data source type to get started."
-              : "Fill in the details for your connector."}
+              ? "Choose where your data lives."
+              : selectedType === "mongodb"
+                ? "Paste a connection string, then choose the collections to import. Each becomes a dataset."
+                : "Fill in the details for this source."}
           </DialogDescription>
         </DialogHeader>
 
@@ -180,27 +184,33 @@ export function CreateConnectorDialog({
             className="space-y-2"
             aria-label="Connector type"
           >
-            {(types ?? []).map((t) => {
-              const Icon = TYPE_ICONS[t.type];
-              return (
-                <label
-                  key={t.type}
-                  className={cn(
-                    "flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-accent/50",
-                    selectedType === t.type && "border-primary bg-primary/5",
-                  )}
-                >
-                  <RadioGroupItem value={t.type} id={`${typeId}-${t.type}`} className="mt-0.5" />
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <Icon className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-medium">{t.displayName}</span>
+            {[...(types ?? [])]
+              .sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type))
+              .map((t) => {
+                const Icon = TYPE_ICONS[t.type];
+                return (
+                  <label
+                    key={t.type}
+                    className={cn(
+                      "flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-accent/50",
+                      selectedType === t.type && "border-primary bg-primary/5",
+                    )}
+                  >
+                    <RadioGroupItem value={t.type} id={`${typeId}-${t.type}`} className="mt-0.5" />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <Icon className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm font-medium">
+                          {TYPE_COPY[t.type]?.name ?? t.displayName}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {TYPE_COPY[t.type]?.description ?? t.description}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{t.description}</p>
-                  </div>
-                </label>
-              );
-            })}
+                  </label>
+                );
+              })}
           </RadioGroup>
         )}
 
@@ -235,7 +245,17 @@ export function CreateConnectorDialog({
           </div>
         )}
 
-        {step === "config" && !webhookToken && (
+        {step === "config" && selectedType === "mongodb" && (
+          <MongoImportPanel
+            onBack={() => setStep("type")}
+            onDone={() => {
+              onCreated();
+              onOpenChange(false);
+            }}
+          />
+        )}
+
+        {step === "config" && selectedType !== "mongodb" && !webhookToken && (
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor={nameId}>Name</Label>
@@ -286,39 +306,6 @@ export function CreateConnectorDialog({
                     value={sheet}
                     onChange={(e) => setSheet(e.target.value)}
                     placeholder="Leave blank for first sheet"
-                  />
-                </div>
-              </>
-            )}
-
-            {selectedType === "mongodb" && (
-              <>
-                <div className="space-y-2">
-                  <Label>Connection URI</Label>
-                  <Input
-                    value={mongoUri}
-                    onChange={(e) => setMongoUri(e.target.value)}
-                    placeholder="mongodb://user:pass@host:port/db"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    <AlertCircle className="mr-1 inline h-3 w-3" />
-                    Credentials are never stored or displayed after submission.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label>Database</Label>
-                  <Input
-                    value={mongoDatabase}
-                    onChange={(e) => setMongoDatabase(e.target.value)}
-                    placeholder="my_database"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Collection</Label>
-                  <Input
-                    value={mongoCollection}
-                    onChange={(e) => setMongoCollection(e.target.value)}
-                    placeholder="my_collection"
                   />
                 </div>
               </>

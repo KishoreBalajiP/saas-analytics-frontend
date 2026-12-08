@@ -6,9 +6,17 @@
 const KEY = "saas.tenantSlug";
 let memory: string | null = null;
 
+/** True for a raw workspace id, which must never be shown as a name. */
+export function isWorkspaceId(value: string) {
+  return /^[a-f0-9]{24}$/i.test(value);
+}
+
 export function getRememberedWorkspace(): string | null {
   try {
-    if (typeof window !== "undefined") return window.localStorage.getItem(KEY) ?? memory;
+    if (typeof window !== "undefined") {
+      const stored = window.localStorage.getItem(KEY);
+      return stored && !isWorkspaceId(stored) ? stored : memory;
+    }
   } catch {
     /* storage blocked: use the in-memory copy */
   }

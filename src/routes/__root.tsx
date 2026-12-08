@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { RequestReference } from "@/components/common/RequestReference";
+import { TenantPortalHost } from "@/components/layout/TenantPortal";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/errors/lovable-error-reporting";
@@ -107,7 +108,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap",
       },
-      { rel: "icon", href: "/analivo-mark.svg", type: "image/svg+xml" },
+      // The same artwork as the logo. The version makes browsers drop an
+      // icon they cached earlier; raise it when the mark changes.
+      { rel: "icon", href: "/favicon.ico?v=2", sizes: "32x32" },
+      { rel: "icon", href: "/analivo-mark.svg?v=2", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2" },
     ],
   }),
   shellComponent: RootShell,
@@ -147,7 +152,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <TenantPortalHost>
+        <Outlet />
+      </TenantPortalHost>
       <Toaster position="top-right" richColors closeButton />
     </QueryClientProvider>
   );

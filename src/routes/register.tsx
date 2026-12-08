@@ -26,8 +26,18 @@ import { ApiError } from "@/lib/api/client";
 /** Mirrors the backend register schema (lowercase letters, digits, hyphens; 2-50). */
 const WORKSPACE_SLUG_PATTERN = "[a-z0-9-]{2,50}";
 
+/** The slug the backend derives when the field is left blank. */
+function suggestedSlug(name: string) {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 50);
+}
+
 export const Route = createFileRoute("/register")({
-  head: () => ({ meta: [{ title: "Join a workspace - Analivo" }] }),
+  head: () => ({ meta: [{ title: "Create a workspace - Analivo" }] }),
   component: RegistrationPage,
 });
 
@@ -119,60 +129,62 @@ export function RegistrationPage() {
 
   if (isSubmitted) {
     return (
-      <Card className="mx-auto w-full max-w-md border-border/80 shadow-lifted">
-        <CardHeader>
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <MailQuestion className="h-5 w-5" />
-          </div>
-          <CardTitle className="text-2xl">Verify your email</CardTitle>
-          <CardDescription>
-            {verificationSent
-              ? "We sent a confirmation link to your inbox. Complete verification to activate your account."
-              : "Your workspace was created, but we could not send the confirmation email. Request a new link below."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div
-            className="rounded-lg border border-border bg-muted/40 p-4 text-sm leading-6 text-muted-foreground"
-            role="status"
-          >
-            Your workspace is pending email verification. The verification link expires after a
-            limited time and can only be used once.
-          </div>
-          {registeredTenantSlug ? (
-            <p className="text-sm">
-              Workspace slug: <span className="font-semibold">{registeredTenantSlug}</span>
-            </p>
-          ) : null}
-          <Button asChild className="w-full">
-            <AppLink
-              to="/login"
-              {...(registeredTenantSlug ? { search: { workspace: registeredTenantSlug } } : {})}
+      <PublicAuthLayout>
+        <Card>
+          <CardHeader>
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <MailQuestion className="h-5 w-5" />
+            </div>
+            <CardTitle className="text-2xl">Verify your email</CardTitle>
+            <CardDescription>
+              {verificationSent
+                ? "We sent a confirmation link to your inbox. Complete verification to activate your account."
+                : "Your workspace was created, but we could not send the confirmation email. Request a new link below."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div
+              className="rounded-lg border border-border bg-muted/40 p-4 text-sm leading-6 text-muted-foreground"
+              role="status"
             >
-              Go to tenant sign in
-            </AppLink>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            disabled={resendSent}
-            onClick={async () => {
-              try {
-                await authApi.resendVerification(email, registeredTenantSlug);
-                setResendSent(true);
-                toast.info(
-                  "If this account is still awaiting verification, a fresh link has been sent.",
-                );
-              } catch {
-                toast.error("Could not request verification resend. Please try again later.");
-              }
-            }}
-          >
-            {resendSent ? "Verification link requested" : "Resend verification link"}
-          </Button>
-        </CardContent>
-      </Card>
+              Your workspace is pending email verification. The verification link expires after a
+              limited time and can only be used once.
+            </div>
+            {registeredTenantSlug ? (
+              <p className="text-sm">
+                Workspace slug: <span className="font-semibold">{registeredTenantSlug}</span>
+              </p>
+            ) : null}
+            <Button asChild className="w-full">
+              <AppLink
+                to="/login"
+                {...(registeredTenantSlug ? { search: { workspace: registeredTenantSlug } } : {})}
+              >
+                Go to sign in
+              </AppLink>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={resendSent}
+              onClick={async () => {
+                try {
+                  await authApi.resendVerification(email, registeredTenantSlug);
+                  setResendSent(true);
+                  toast.info(
+                    "If this account is still awaiting verification, a fresh link has been sent.",
+                  );
+                } catch {
+                  toast.error("Could not request verification resend. Please try again later.");
+                }
+              }}
+            >
+              {resendSent ? "Verification link requested" : "Resend verification link"}
+            </Button>
+          </CardContent>
+        </Card>
+      </PublicAuthLayout>
     );
   }
 
@@ -190,48 +202,53 @@ export function RegistrationPage() {
           ? "Your owner account is ready. Sign in to continue setup."
           : "The link may have expired, already been used, or the workspace may be restricted.";
     return (
-      <Card className="mx-auto w-full max-w-md border-border/80 shadow-lifted">
-        <CardHeader>
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            {verificationState === "checking" ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
-            ) : verificationState === "verified" ? (
-              <CheckCircle2 className="h-5 w-5" />
-            ) : (
-              <AlertCircle className="h-5 w-5" />
-            )}
-          </div>
-          <CardTitle className="text-2xl">{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div
-            className="rounded-lg border border-border bg-muted/40 p-4 text-sm leading-6 text-muted-foreground"
-            role="status"
-          >
-            {verificationState === "verified"
-              ? `Email verified. Your workspace slug is ${verifiedSlug}.`
-              : verificationState === "failed"
-                ? verificationMessage
-                : "Please keep this page open while verification completes."}
-          </div>
-          {verificationState === "verified" ? (
-            <p className="text-sm">
-              Workspace slug: <span className="font-semibold">{verifiedSlug}</span>
-            </p>
-          ) : null}
-          <Button asChild className="w-full">
-            <AppLink to="/login" {...(verifiedSlug ? { search: { workspace: verifiedSlug } } : {})}>
-              Continue to sign in
-            </AppLink>
-          </Button>
-          {verificationState === "failed" ? (
-            <Button asChild variant="outline" className="w-full">
-              <AppLink to="/login">Go to sign in</AppLink>
+      <PublicAuthLayout>
+        <Card>
+          <CardHeader>
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              {verificationState === "checking" ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : verificationState === "verified" ? (
+                <CheckCircle2 className="h-5 w-5" />
+              ) : (
+                <AlertCircle className="h-5 w-5" />
+              )}
+            </div>
+            <CardTitle className="text-2xl">{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div
+              className="rounded-lg border border-border bg-muted/40 p-4 text-sm leading-6 text-muted-foreground"
+              role="status"
+            >
+              {verificationState === "verified"
+                ? `Email verified. Your workspace slug is ${verifiedSlug}.`
+                : verificationState === "failed"
+                  ? verificationMessage
+                  : "Please keep this page open while verification completes."}
+            </div>
+            {verificationState === "verified" ? (
+              <p className="text-sm">
+                Workspace slug: <span className="font-semibold">{verifiedSlug}</span>
+              </p>
+            ) : null}
+            <Button asChild className="w-full">
+              <AppLink
+                to="/login"
+                {...(verifiedSlug ? { search: { workspace: verifiedSlug } } : {})}
+              >
+                Continue to sign in
+              </AppLink>
             </Button>
-          ) : null}
-        </CardContent>
-      </Card>
+            {verificationState === "failed" ? (
+              <Button asChild variant="outline" className="w-full">
+                <AppLink to="/login">Go to sign in</AppLink>
+              </Button>
+            ) : null}
+          </CardContent>
+        </Card>
+      </PublicAuthLayout>
     );
   }
 
@@ -239,12 +256,11 @@ export function RegistrationPage() {
     <PublicAuthLayout contentClassName="max-w-2xl">
       <Card className="mx-auto w-full max-w-2xl border-border/80 shadow-lifted">
         <CardHeader>
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <MailQuestion className="h-5 w-5" />
-          </div>
-          <CardTitle className="text-2xl">Create your Analivo workspace</CardTitle>
+          <CardTitle className="text-3xl">
+            <h1>Create your workspace</h1>
+          </CardTitle>
           <CardDescription>
-            Set up your workspace, confirm your email, and start connecting data in minutes.
+            You will be its owner. We will email you a link to confirm your address.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -259,6 +275,7 @@ export function RegistrationPage() {
               <Label htmlFor="fullName">Full name</Label>
               <Input
                 id="fullName"
+                autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 minLength={2}
@@ -271,6 +288,7 @@ export function RegistrationPage() {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -280,6 +298,8 @@ export function RegistrationPage() {
               <Label htmlFor="workspaceName">Workspace name</Label>
               <Input
                 id="workspaceName"
+                autoComplete="organization"
+                placeholder="Acme Inc"
                 value={workspaceName}
                 onChange={(e) => setWorkspaceName(e.target.value)}
                 minLength={2}
@@ -288,56 +308,55 @@ export function RegistrationPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="workspaceSlug">Workspace URL</Label>
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="shrink-0 rounded-md border bg-muted px-2 py-2 text-sm text-muted-foreground">
-                  analivo.app/
-                </span>
-                <Input
-                  id="workspaceSlug"
-                  value={workspaceSlug}
-                  onChange={(e) => setWorkspaceSlug(e.target.value.toLowerCase())}
-                  pattern={WORKSPACE_SLUG_PATTERN}
-                  maxLength={50}
-                  title="2 to 50 lowercase letters, numbers, or hyphens"
-                  aria-describedby="workspaceSlug-help"
-                  placeholder={workspaceName ? "your-workspace" : undefined}
-                  className="min-w-0 flex-1"
-                />
-              </div>
+              <Label htmlFor="workspaceSlug">
+                Workspace slug <span className="font-normal text-muted-foreground">(optional)</span>
+              </Label>
+              <Input
+                id="workspaceSlug"
+                value={workspaceSlug}
+                onChange={(e) => setWorkspaceSlug(e.target.value.toLowerCase())}
+                pattern={WORKSPACE_SLUG_PATTERN}
+                maxLength={50}
+                title="2 to 50 lowercase letters, numbers, or hyphens"
+                aria-describedby="workspaceSlug-help"
+                placeholder={suggestedSlug(workspaceName) || "acme-inc"}
+              />
               <p id="workspaceSlug-help" className="text-xs leading-5 text-muted-foreground">
-                2 to 50 lowercase letters, numbers, and hyphens. Leave blank to derive it from the
-                workspace name.
+                Your team types this to sign in. Leave it blank to use the workspace name.
               </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <div className="flex w-full items-center gap-2">
+              <div className="relative">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
+                  autoComplete="new-password"
+                  aria-describedby="password-help"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   minLength={8}
                   required
-                  className="min-w-0 flex-1"
+                  className="pr-12"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((open) => !open)}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-0"
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              <p id="password-help" className="text-xs leading-5 text-muted-foreground">
+                At least 8 characters.
+              </p>
             </div>
             <div className="flex items-start gap-2 text-sm">
               <input
                 id="acceptTerms"
                 type="checkbox"
-                className="mt-1"
+                className="mt-1 h-4 w-4 shrink-0 accent-primary"
                 checked={acceptTerms}
                 onChange={(e) => setAcceptTerms(e.target.checked)}
                 required
@@ -357,17 +376,12 @@ export function RegistrationPage() {
             <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
               {mutation.isPending ? "Creating workspace…" : "Create workspace"}
             </Button>
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <Button asChild variant="ghost" className="px-0">
-                <AppLink to="/login">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to sign in
-                </AppLink>
-              </Button>
-              <Button asChild variant="link" className="px-0">
-                <AppLink to="/request-access">Request access instead</AppLink>
-              </Button>
-            </div>
+            <p className="text-sm text-muted-foreground">
+              Joining an existing team?{" "}
+              <AppLink to="/request-access" className="font-medium text-primary hover:underline">
+                Request access
+              </AppLink>
+            </p>
           </form>
         </CardContent>
       </Card>
@@ -399,7 +413,7 @@ export function AccessPage({
             {message}
           </div>
           <Button asChild className="w-full">
-            <AppLink to="/login">Go to tenant sign in</AppLink>
+            <AppLink to="/login">Go to sign in</AppLink>
           </Button>
           <Button asChild variant="ghost" className="w-full">
             <AppLink to="/">

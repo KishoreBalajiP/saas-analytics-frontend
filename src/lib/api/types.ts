@@ -52,6 +52,8 @@ export interface Me {
   id: string;
   email: string;
   tenantId?: string;
+  /** The user's workspace, for display (tenant users only). */
+  tenant?: { name: string; slug: string } | null;
   status?: string;
   profile?: { name?: string; locale?: string; timezone?: string; avatarUrl?: string };
   roles?: string[];

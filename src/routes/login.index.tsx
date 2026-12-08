@@ -40,6 +40,7 @@ export function TenantLoginPage() {
   const [resendPending, setResendPending] = useState(false);
   const [resendSent, setResendSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [signInError, setSignInError] = useState("");
 
   useEffect(() => {
     if (status === "authenticated") void navigate({ to: "/dashboard" });
@@ -57,6 +58,7 @@ export function TenantLoginPage() {
 
   const login = useMutation({
     mutationFn: async () => {
+      setSignInError("");
       const slug = tenantSlug.trim();
       return authApi.loginTenant(slug, {
         email: email.trim(),
@@ -109,10 +111,10 @@ export function TenantLoginPage() {
         toast.error("Email verification required. Would you like to resend the verification link?");
         return;
       }
-      toast.error(
+      setSignInError(
         error instanceof ApiError && error.isRateLimited
           ? "Too many sign-in attempts. Please wait and try again."
-          : "Sign-in failed. Check your details and try again.",
+          : "Sign-in failed. Check your workspace, email and password, then try again.",
       );
     },
   });
@@ -133,12 +135,14 @@ export function TenantLoginPage() {
   return (
     <Card className="w-full border-0 bg-transparent shadow-none">
       <CardHeader className="space-y-3">
-        <CardTitle className="text-2xl">Welcome back</CardTitle>
-        <CardDescription>Sign in to continue to your Analivo workspace.</CardDescription>
+        <CardTitle className="text-3xl">
+          <h1>Sign in</h1>
+        </CardTitle>
+        <CardDescription>Enter your workspace and account details.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <form
-          className="space-y-4"
+          className="space-y-5"
           onSubmit={(event) => {
             event.preventDefault();
             login.mutate();
@@ -165,14 +169,11 @@ export function TenantLoginPage() {
               >
                 Use a different workspace
               </button>
-            ) : null}
-            <p className="text-xs text-muted-foreground">
-              The short name in your workspace address. Don't have one?{" "}
-              <a href="/register" className="font-medium text-primary hover:underline">
-                Create a workspace
-              </a>{" "}
-              or ask your administrator.
-            </p>
+            ) : (
+              <p className="text-xs leading-5 text-muted-foreground">
+                The short name chosen when the workspace was created, such as acme.
+              </p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
@@ -186,7 +187,15 @@ export function TenantLoginPage() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password">Password</Label>
+              <AppLink
+                to="/login/forgot"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Forgot password?
+              </AppLink>
+            </div>
             <div className="relative w-full">
               <Input
                 id="password"
@@ -250,23 +259,25 @@ export function TenantLoginPage() {
               />
             </div>
           ) : null}
+          {signInError ? (
+            <p
+              role="alert"
+              className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+            >
+              {signInError}
+            </p>
+          ) : null}
           <InlineFieldErrors error={login.error} />
           <Button type="submit" size="lg" className="w-full" disabled={login.isPending}>
             {login.isPending ? "Signing in…" : mfaRequired ? "Verify and sign in" : "Sign in"}
           </Button>
-          <div className="text-center text-sm">
-            <AppLink to="/login/forgot" className="text-muted-foreground hover:underline">
-              Forgot your password?
-            </AppLink>
-          </div>
-          <p className="text-center text-sm text-muted-foreground">
-            New to Analivo?{" "}
+          <p className="border-t border-border pt-5 text-sm leading-6 text-muted-foreground">
+            No workspace yet?{" "}
             <AppLink to="/register" className="font-medium text-primary hover:underline">
-              Get started
+              Create a workspace
             </AppLink>
-          </p>
-          <p className="text-center text-sm text-muted-foreground">
-            Need access to an existing workspace?{" "}
+            <br />
+            Joining your team?{" "}
             <AppLink to="/request-access" className="font-medium text-primary hover:underline">
               Request access
             </AppLink>

@@ -15,7 +15,7 @@ function DashboardEditPage() {
     <TenantPortal>
       <PageHeader
         title="Edit dashboard"
-        description="Update dashboard settings and widget configuration."
+        description="Add charts from any dataset, then drag them into place. Changes save as you go."
         crumbs={[
           { label: "Dashboard", to: "/dashboard" },
           { label: "Dashboards", to: "/dashboards" },

@@ -116,3 +116,17 @@ export function resizeWidget<T extends { _id: string; position?: Partial<WidgetP
     ),
   );
 }
+
+/** New layout after dropping one widget on another: it takes that place. */
+export function placeWidget<T extends { _id: string; position?: Partial<WidgetPosition> | null }>(
+  ordered: T[],
+  id: string,
+  targetId: string,
+) {
+  const from = ordered.findIndex((w) => w._id === id);
+  const to = ordered.findIndex((w) => w._id === targetId);
+  if (from < 0 || to < 0 || from === to) return reflow(ordered);
+  const next = [...ordered];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return reflow(next);
+}

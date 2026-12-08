@@ -10,7 +10,7 @@ export const Route = createFileRoute("/ask")({
     <TenantPortal>
       <PageHeader
         title="Ask a question"
-        description="Read-only questions about your data. Every answer shows the query it ran."
+        description="Type a question and get a chart you can add to a dashboard. Asking never changes your data."
         crumbs={[{ label: "Dashboard", to: "/dashboard" }, { label: "Ask" }]}
       />
       <AskView />

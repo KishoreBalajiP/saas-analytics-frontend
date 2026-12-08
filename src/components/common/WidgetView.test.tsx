@@ -89,9 +89,9 @@ describe("WidgetView", () => {
       expect(screen.getByText("5,000")).toBeInTheDocument();
     });
 
-    it("renders the metric key as label", () => {
+    it("renders a readable metric label", () => {
       render(<WidgetView type="kpi" result={singleRowResult} />);
-      expect(screen.getByText("total_revenue")).toBeInTheDocument();
+      expect(screen.getByText("Total revenue")).toBeInTheDocument();
     });
   });
 

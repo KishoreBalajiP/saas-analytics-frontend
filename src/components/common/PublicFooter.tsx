@@ -21,10 +21,10 @@ export function PublicFooter() {
           </p>
         </div>
         <FooterGroup title="Product">
-          <a href="/#features">How it works</a>
+          <a href="/#features">Importing data</a>
           <a href="/#dashboards">Dashboards</a>
           <a href="/#data-sources">Supported data sources</a>
-          <AppLink to="/security">Security</AppLink>
+          <a href="/#workspace">Capabilities</a>
         </FooterGroup>
         <FooterGroup title="Account">
           <AppLink to="/login">Sign in</AppLink>

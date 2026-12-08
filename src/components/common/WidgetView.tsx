@@ -36,6 +36,7 @@ import {
   makeNumberFormatter,
   numericKeys,
 } from "@/components/common/widgetAxes";
+import { bucketLabel, columnLabel } from "@/components/common/widgetLabels";
 
 // Tokens are full oklch() colors, so they are used directly (wrapping them in
 // hsl() produced an invalid color and unfilled charts).
@@ -141,7 +142,8 @@ function chartRows(
     if ((label === null || label === undefined) && nulls === "skip" && viz) continue;
     const copy: Row = {
       ...row,
-      [nameKey]: label === null || label === undefined ? "(empty)" : String(label),
+      [nameKey]:
+        label === null || label === undefined ? "(empty)" : bucketLabel(label, viz?.xBucket),
     };
     if (nulls === "zero") for (const key of valueKeys) if (copy[key] === null) copy[key] = 0;
     out.push(copy);
@@ -151,8 +153,9 @@ function chartRows(
 
 function axisLabel(result: AnalyticsResult | undefined, viz?: ResolvedVisualization | null) {
   if (!viz?.xField) return undefined;
-  if (viz.xBucket) return `${viz.xField} (by ${viz.xBucket}, ${result?.timezone ?? "UTC"})`;
-  return viz.xField;
+  if (viz.xBucket)
+    return `${columnLabel(viz.xField)} (by ${viz.xBucket}, ${result?.timezone ?? "UTC"})`;
+  return columnLabel(viz.xField);
 }
 
 function Footnotes({ result }: { result: AnalyticsResult }) {
@@ -210,7 +213,9 @@ export function WidgetView({
         <div className="font-display text-4xl font-semibold tracking-tight tabular-nums text-foreground">
           {fmt(value)}
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">{metricKey ?? "value"}</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {metricKey ? columnLabel(metricKey) : "Value"}
+        </p>
         <Footnotes result={result!} />
       </div>
     );
@@ -321,14 +326,14 @@ export function WidgetView({
               {...AXIS}
               type="number"
               dataKey={xKey}
-              name={xKey}
+              name={columnLabel(xKey)}
               tickFormatter={(v) => fmt(v)}
             />
             <YAxis
               {...AXIS}
               type="number"
               dataKey={yKey}
-              name={yKey}
+              name={columnLabel(yKey)}
               width={56}
               tickFormatter={(v) => fmt(v)}
             />
@@ -391,6 +396,7 @@ export function WidgetView({
               type === "line" ? (
                 <Line
                   key={key}
+                  name={columnLabel(key)}
                   type="monotone"
                   dataKey={key}
                   stroke={PALETTE[index % PALETTE.length]}
@@ -401,6 +407,7 @@ export function WidgetView({
               ) : (
                 <Area
                   key={key}
+                  name={columnLabel(key)}
                   type="monotone"
                   dataKey={key}
                   stroke={PALETTE[index % PALETTE.length]}
@@ -430,6 +437,7 @@ export function WidgetView({
           {valueKeys.map((key, index) => (
             <Bar
               key={key}
+              name={columnLabel(key)}
               dataKey={key}
               fill={PALETTE[index % PALETTE.length]}
               radius={[4, 4, 0, 0]}

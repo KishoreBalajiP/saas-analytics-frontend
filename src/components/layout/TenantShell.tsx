@@ -236,7 +236,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
   }
 
   const unreadCount = unread.data?.count ?? 0;
-  const workspace = tenantSlug ?? me?.tenantId ?? "—";
+  const workspace = me?.tenant?.name ?? tenantSlug ?? "Workspace";
   const section =
     NAV_GROUPS.flatMap((group) => group.items)
       .filter((item) => isActivePath(pathname, item.to))
